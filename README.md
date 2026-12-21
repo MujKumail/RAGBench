@@ -160,3 +160,7 @@ docs/             overview, architecture, API, research report, demo, screenshot
 * Hosted LLMs are not exactly deterministic; full runs repeat exactly only from the cache.
 * The bundled dataset (`rag-paper` v2 in the author's database) was verified by an AI assistant,
   not a person; treat results built on it as provisional until a human has reviewed the labels.
+
+## License
+
+[MIT](LICENSE) © 2026 Kumail Mujtaba
