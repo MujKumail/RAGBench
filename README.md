@@ -5,7 +5,7 @@ affect retrieval and answer quality. Upload PDFs, label questions with evidence 
 controlled experiments over embedding models, chunk sizes, reranking, prompts and LLMs, and
 compare the runs question by question with confidence intervals.
 
-![Analytics: paired comparison of two runs](docs/images/analytics.png)
+![Results: a plain-language verdict on whether reranking helps](docs/images/results.png)
 
 > **Status:** a local research and learning project, tested on Windows 11 with Docker Desktop.
 > It is not production software: there is no authentication, it runs one API process, and it
@@ -26,9 +26,19 @@ compare the runs question by question with confidence intervals.
   abstention accuracy.
 * **Experiments**: single runs or factor sweeps executed in the background; every run stores its
   fully resolved configuration, model revisions, prompt hashes and package versions; cancel and
-  resume; an LLM response cache makes repeated runs free and reproducible.
+  resume; an LLM response cache makes repeated runs free and reproducible. Runs start from a
+  goal ("Does reranking help?", "Which chunk size works best?", "How good are the answers?"…)
+  or a full settings form, and report progress in words ("5 of 15 questions done, about
+  4 minutes left").
 * **Analysis**: paired per-question differences with 95% bootstrap intervals, warnings when runs
   differ in more than one factor, CSV export and generated Markdown reports.
+* **Guided dashboard**: a Home page with the five steps and what to do next, a step tracker on
+  every page, a one-click sample project, plain-language names for every metric (technical names
+  on hover), and verdicts such as "better, probably not chance" or "can't tell yet".
+* **Try a question**: follow one question through split, search, rerank, prompt, answer and
+  grade, with the order before and after reranking, the exact prompt, clickable citations and,
+  for dataset questions, which chunks hold the answer. Opens from any question on a run's page
+  with that run's settings.
 
 ## Quick start with Docker
 
@@ -84,15 +94,25 @@ the experiment queue and marks the other's unfinished runs as interrupted when i
 
 ## Typical workflow
 
+The **Home** page shows these steps with your progress and a button for the next one. New here?
+Click **Load the sample project** on Home: it downloads the RAG paper from arXiv (checked by
+SHA-256) and imports its 15 verified questions, so you can start at step 3.
+
 1. **Documents**: upload a PDF; it is chunked at 400/80 characters (add other chunk sizes later).
 2. **Datasets**: create a dataset (or import `data/datasets/rag_paper_v2.json` after uploading
-   arXiv:2005.11401v4) and add questions. Copy evidence quotes from the document's page text;
-   the server checks each one occurs exactly once on its page. Mark a question *verified* only
-   after a person has checked it against the PDF.
-3. **Experiments**: create an experiment on a dataset version and configure a run or a sweep.
-   Retrieval-only runs make no LLM calls; full runs show an estimate of LLM requests first.
-4. **Analytics**: compare runs. Read the interval, not just the mean: with a small dataset most
-   differences are within noise, and the page says so.
+   arXiv:2005.11401v4) and add questions. Select each evidence passage with the mouse in the
+   page text shown in the question form; the server checks each one occurs exactly once on its
+   page. *Draft with AI* suggests questions from a page (1 LLM request); they are saved
+   unverified. Mark a question *verified* only after a person has checked it against the PDF.
+3. **Experiments**: create an experiment on a dataset version and pick what you want to find
+   out (or *Choose every setting myself*). Retrieval-only runs make no LLM calls; runs with
+   answers show an estimate of LLM requests first.
+4. **Results**: compare runs. Each comparison starts with a plain verdict (better, worse, or
+   can't tell yet); the intervals and per-question tables are under *Show statistical details*.
+   With a small dataset most differences are within noise, and the page says so.
+To see what the pipeline does with a single question, open **Try a question** (or *See this
+question step by step* under any question on a run's page).
+
 5. **Report**: `cd backend; python -m app.reports.experiment_report <experiment id> --out ..\experiments\reports\exp.md`.
 
 A five-minute walkthrough is in [docs/demo.md](docs/demo.md).
@@ -100,8 +120,8 @@ A five-minute walkthrough is in [docs/demo.md](docs/demo.md).
 ## Tests
 
 ```powershell
-cd backend;  pytest -q                      # 246 tests; add -m "not models" to skip the 10 that load real models
-cd frontend; npm test                       # 36 tests (Vitest, including a smoke test of every page)
+cd backend;  pytest -q                      # 271 tests; add -m "not models" to skip the 10 that load real models
+cd frontend; npm test                       # 78 tests (Vitest, including a smoke test of every page)
 cd frontend; npm run lint; npm run build    # oxlint and type-checked production build
 ```
 

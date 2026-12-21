@@ -1,0 +1,450 @@
+{
+  "question": "What retriever does RAG use?",
+  "split": {
+    "documents": [
+      {
+        "id": 1,
+        "filename": "rag_paper.pdf",
+        "page_count": 19,
+        "chunk_count": 265
+      }
+    ],
+    "chunk_size": 400,
+    "chunk_overlap": 80,
+    "chunk_count": 265,
+    "indexes_built": 0,
+    "embedding_model": "bge-small-en-v1.5",
+    "dimensions": 384
+  },
+  "search": {
+    "embedding_model": "bge-small-en-v1.5",
+    "candidate_k": 20,
+    "top_k": 5,
+    "embed_ms": 2044.3196630003513,
+    "search_ms": 11.37088500399841,
+    "candidates": [
+      {
+        "chunk_id": "document_1_s400_o80_chunk_76",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 5,
+        "content": "without expensive, specialized “salient span masking” pre-training [20]. It is worth noting that RAG’s retriever is initialized using DPR’s retriever, which uses retrieval supervision on Natural Questions and TriviaQA. RAG compares favourably to the DPR QA system, which uses a BERT-based “crossencoder” to re-rank documents, along with an extractive reader.",
+        "similarity": 0.7825300693511963,
+        "search_rank": 1,
+        "rerank_score": 7.983151435852051,
+        "final_rank": 1,
+        "relevant": true
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_108",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 7,
+        "content": "A key feature of RAG is learning to retrieve relevant information for the task. To assess the effectiveness of the retrieval mechanism, we run ablations where we freeze the retriever during training. As shown in Table 6, learned retrieval improves results for all tasks. We compare RAG’s dense retriever to a word overlap-based BM25 retriever [53].",
+        "similarity": 0.7599324584007263,
+        "search_rank": 2,
+        "rerank_score": 5.848811149597168,
+        "final_rank": 3,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_109",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 7,
+        "content": "We compare RAG’s dense retriever to a word overlap-based BM25 retriever [53]. Here, we replace RAG’s retriever with a fixed BM25 system, and use BM25 retrieval scores as logits when calculating p(z|x). Table 6 shows the results. For FEVER, BM25 performs best, perhaps since FEVER claims are heavily entity-centric and thus well-suited for word overlap-based retrieval.",
+        "similarity": 0.7206732034683228,
+        "search_rank": 3,
+        "rerank_score": 6.490843772888184,
+        "final_rank": 2,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_38",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 3,
+        "content": "of length one, in which case RAG-Sequence and RAG-Token are equivalent. 2.2 Retriever: DPR The retrieval component pη(z|x) is based on DPR [26]. DPR follows a bi-encoder architecture: pη(z|x) ∝exp d(z)⊤q(x)",
+        "similarity": 0.7112889289855957,
+        "search_rank": 4,
+        "rerank_score": 3.7042760848999023,
+        "final_rank": null,
+        "relevant": true
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_77",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 5,
+        "content": "“crossencoder” to re-rank documents, along with an extractive reader. RAG demonstrates that neither a re-ranker nor extractive reader is necessary for state-of-the-art performance. There are several advantages to generating answers even when it is possible to extract them.",
+        "similarity": 0.6970967054367065,
+        "search_rank": 5,
+        "rerank_score": -0.1281936913728714,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_18",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 2,
+        "content": "fine-tuning approach which we refer to as retrieval-augmented generation (RAG). We build RAG models where the parametric memory is a pre-trained seq2seq transformer, and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We combine these components in a probabilistic model trained end-to-end (Fig. 1).",
+        "similarity": 0.6896677017211914,
+        "search_rank": 6,
+        "rerank_score": 4.970526695251465,
+        "final_rank": 4,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_237",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 17,
+        "content": "a cleaner and easier to use implementation. This version is also open-sourced. We also compress the document index using FAISS’s compression tools, reducing the CPU memory requirement to 36GB. Scripts to run experiments with RAG can be found at https://github.com/huggingface/transformers/ blob/master/examples/rag/README.md and an interactive demo of a RAG model can be found at",
+        "similarity": 0.6886433362960815,
+        "search_rank": 7,
+        "rerank_score": -3.6162421703338623,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_6",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 1,
+        "content": "dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, and another which can use different passages per token.",
+        "similarity": 0.6825361251831055,
+        "search_rank": 8,
+        "rerank_score": 4.478240966796875,
+        "final_rank": 5,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_21",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 2,
+        "content": "basis (where different documents are responsible for different tokens). Like T5 [51] or BART, RAG can be fine-tuned on any seq2seq task, whereby both the generator and retriever are jointly learned. There has been extensive previous work proposing architectures to enrich systems with non-parametric memory which are trained from scratch for specific tasks, e.g.",
+        "similarity": 0.6810578107833862,
+        "search_rank": 9,
+        "rerank_score": 2.714507818222046,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_263",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 19,
+        "content": "to ignore the documents, and the RAG model would perform equivalently to BART. The collapse could be due to a less-explicit requirement for factual knowledge in some tasks, or the longer target sequences, which could result in less informative gradients for the retriever. Perez et al.",
+        "similarity": 0.6806184649467468,
+        "search_rank": 10,
+        "rerank_score": 2.6503443717956543,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_75",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 5,
+        "content": "RAG sets a new state of the art (only on the T5-comparable split for TQA). RAG combines the generation flexibility of the “closed-book” (parametric only) approaches and the performance of \"open-book\" retrieval-based approaches. Unlike REALM and T5+SSM, RAG enjoys strong results without expensive, specialized “salient span masking” pre-training [20].",
+        "similarity": 0.6722561717033386,
+        "search_rank": 11,
+        "rerank_score": -1.279537558555603,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_111",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 7,
+        "content": "memory models like RAG is that knowledge can be easily updated at test time. Parametric-only models like T5 or BART need further training to update their behavior as the world changes. To demonstrate, we build an index using the DrQA [5] Wikipedia dump from December 2016 and compare outputs from RAG using this index to the newer index from our main results (December 2018).",
+        "similarity": 0.6630051732063293,
+        "search_rank": 12,
+        "rerank_score": -3.764653205871582,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_262",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 19,
+        "content": "“collapse” and learn to retrieve the same documents regardless of the input. In these cases, once retrieval had collapsed, the generator would learn to ignore the documents, and the RAG model would perform equivalently to BART.",
+        "similarity": 0.6609789729118347,
+        "search_rank": 13,
+        "rerank_score": 2.164731979370117,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_119",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 8,
+        "content": "RAG-Sequence, but performance peaks for RAG-Token at 10 retrieved documents. Figure 3 (right) shows that retrieving more documents leads to higher Rouge-L for RAG-Token at the expense of Bleu-1, but the effect is less pronounced for RAG-Sequence.",
+        "similarity": 0.6604281663894653,
+        "search_rank": 14,
+        "rerank_score": 0.21812652051448822,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_255",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 18,
+        "content": "these improved performance, so in the interests of simplicity, we omit them. For Open MS-MARCO, where useful retrieved documents cannot always be retrieved, we observe that the model learns to always retrieve a particular set of documents for questions that are less likely to benefit from retrieval, suggesting that null document mechanisms may not be necessary for RAG.",
+        "similarity": 0.6580917835235596,
+        "search_rank": 15,
+        "rerank_score": 2.005275249481201,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_29",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 2,
+        "content": "over text passages given a query x and (ii) a generator pθ(yi|x, z, y1:i−1) parametrized 1Code to run experiments with RAG has been open-sourced as part of the HuggingFace Transformers Library [66] and can be found at https://github.com/huggingface/transformers/blob/master/ examples/rag/. An interactive demo of RAG models can be found at https://huggingface.co/rag/ 2",
+        "similarity": 0.6552807092666626,
+        "search_rank": 16,
+        "rerank_score": -4.891684532165527,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_138",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 9,
+        "content": "showed that our RAG models obtain state of the art results on open-domain QA. We found that people prefer RAG’s generation over purely parametric BART, finding RAG more factual and specific. We conducted an thorough investigation of the learned retrieval component, validating its effectiveness,",
+        "similarity": 0.653795599937439,
+        "search_rank": 17,
+        "rerank_score": -3.271304130554199,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_27",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 2,
+        "content": "of state-of-the-art pipeline models which use strong retrieval supervision. Finally, we demonstrate that the non-parametric memory can be replaced to update the models’ knowledge as the world changes.1 2 Methods We explore RAG models, which use the input sequence x to retrieve text documents z and use them as additional context when generating the target sequence y.",
+        "similarity": 0.6537240743637085,
+        "search_rank": 18,
+        "rerank_score": 3.3888444900512695,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_32",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 3,
+        "content": "RAG-Token, can predict each target token based on a different document. In the following, we formally introduce both models and then describe the pη and pθ components, as well as the training and decoding procedure. 2.1 Models RAG-Sequence Model The RAG-Sequence model uses the same retrieved document to generate the complete sequence.",
+        "similarity": 0.6521380543708801,
+        "search_rank": 19,
+        "rerank_score": -0.2948782444000244,
+        "final_rank": null,
+        "relevant": false
+      },
+      {
+        "chunk_id": "document_1_s400_o80_chunk_107",
+        "document_id": 1,
+        "filename": "rag_paper.pdf",
+        "page_number": 7,
+        "content": "the ratio of distinct ngrams to total ngrams generated by different models. Table 5 shows that RAG-Sequence’s generations are more diverse than RAG-Token’s, and both are significantly more diverse than BART without needing any diversity-promoting decoding. Retrieval Ablations A key feature of RAG is learning to retrieve relevant information for the task.",
+        "similarity": 0.6501617431640625,
+        "search_rank": 20,
+        "rerank_score": -0.18126414716243744,
+        "final_rank": null,
+        "relevant": false
+      }
+    ]
+  },
+  "rerank": {
+    "reranker_model": "ms-marco-MiniLM-L6-v2",
+    "rerank_ms": 1090.2572240011068
+  },
+  "answer_key": {
+    "question_id": 31,
+    "question_key": "q01",
+    "answerable": true,
+    "verified": true,
+    "reference_answer": "Dense Passage Retriever (DPR), a bi-encoder with BERT-base document and query encoders.",
+    "evidence": [
+      {
+        "page_number": 2,
+        "quote": "The retriever (Dense Passage Retriever [26], henceforth DPR) provides latent documents conditioned on the input",
+        "relevant_chunk_ids": [
+          "document_1_s400_o80_chunk_19"
+        ]
+      },
+      {
+        "page_number": 3,
+        "quote": "The retrieval component pη(z|x) is based on DPR [26]. DPR follows a bi-encoder architecture",
+        "relevant_chunk_ids": [
+          "document_1_s400_o80_chunk_38",
+          "document_1_s400_o80_chunk_39"
+        ]
+      },
+      {
+        "page_number": 5,
+        "quote": "It is worth noting that RAG’s retriever is initialized using DPR’s retriever",
+        "relevant_chunk_ids": [
+          "document_1_s400_o80_chunk_76"
+        ]
+      },
+      {
+        "page_number": 18,
+        "quote": "Our RAG models contain the trainable parameters for the BERT-base query and document encoder of DPR",
+        "relevant_chunk_ids": [
+          "document_1_s400_o80_chunk_256"
+        ]
+      }
+    ],
+    "relevant_chunk_ids": [
+      "document_1_s400_o80_chunk_19",
+      "document_1_s400_o80_chunk_256",
+      "document_1_s400_o80_chunk_38",
+      "document_1_s400_o80_chunk_39",
+      "document_1_s400_o80_chunk_76"
+    ],
+    "scores": {
+      "precision_at_k": 0.2,
+      "recall_at_k": 0.2,
+      "evidence_recall_at_k": 0.25,
+      "reciprocal_rank": 1.0
+    }
+  },
+  "prompt": {
+    "version": "v2",
+    "sha256": "162480023f53d2d2414caacac59fdd6396e9ff10ebc4c2eec8af5069a459ea31",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a technical assistant that answers questions about documents.\n\nRules:\n1. Answer using only the information in the supplied context. Do not use outside knowledge and do not invent facts.\n2. Each context block starts with a source label such as [S1]. Cite the sources that support each statement with these labels, for example [S1] or [S2][S3]. Do not copy reference numbers like [29] from the source text.\n3. If the context does not contain enough information to answer the question, reply with \"INSUFFICIENT_CONTEXT:\" followed by one sentence saying what information is missing. Do not guess.\n4. If the context answers only part of the question, answer that part and say briefly what is not covered.\n5. Be concise: answer in a few sentences."
+      },
+      {
+        "role": "user",
+        "content": "Context:\n[S1] Source: rag_paper.pdf, page 5\nwithout expensive, specialized “salient span masking” pre-training [20]. It is worth noting that RAG’s retriever is initialized using DPR’s retriever, which uses retrieval supervision on Natural Questions and TriviaQA. RAG compares favourably to the DPR QA system, which uses a BERT-based “crossencoder” to re-rank documents, along with an extractive reader.\n\n[S2] Source: rag_paper.pdf, page 7\nWe compare RAG’s dense retriever to a word overlap-based BM25 retriever [53]. Here, we replace RAG’s retriever with a fixed BM25 system, and use BM25 retrieval scores as logits when calculating p(z|x). Table 6 shows the results. For FEVER, BM25 performs best, perhaps since FEVER claims are heavily entity-centric and thus well-suited for word overlap-based retrieval.\n\n[S3] Source: rag_paper.pdf, page 7\nA key feature of RAG is learning to retrieve relevant information for the task. To assess the effectiveness of the retrieval mechanism, we run ablations where we freeze the retriever during training. As shown in Table 6, learned retrieval improves results for all tasks. We compare RAG’s dense retriever to a word overlap-based BM25 retriever [53].\n\n[S4] Source: rag_paper.pdf, page 2\nfine-tuning approach which we refer to as retrieval-augmented generation (RAG). We build RAG models where the parametric memory is a pre-trained seq2seq transformer, and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We combine these components in a probabilistic model trained end-to-end (Fig. 1).\n\n[S5] Source: rag_paper.pdf, page 1\ndense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, and another which can use different passages per token.\n\nQuestion:\nWhat retriever does RAG use?\n\nAnswer:"
+      }
+    ],
+    "sources": [
+      {
+        "number": 1,
+        "label": "S1",
+        "chunk_id": "document_1_s400_o80_chunk_76",
+        "filename": "rag_paper.pdf",
+        "page_number": 5
+      },
+      {
+        "number": 2,
+        "label": "S2",
+        "chunk_id": "document_1_s400_o80_chunk_109",
+        "filename": "rag_paper.pdf",
+        "page_number": 7
+      },
+      {
+        "number": 3,
+        "label": "S3",
+        "chunk_id": "document_1_s400_o80_chunk_108",
+        "filename": "rag_paper.pdf",
+        "page_number": 7
+      },
+      {
+        "number": 4,
+        "label": "S4",
+        "chunk_id": "document_1_s400_o80_chunk_18",
+        "filename": "rag_paper.pdf",
+        "page_number": 2
+      },
+      {
+        "number": 5,
+        "label": "S5",
+        "chunk_id": "document_1_s400_o80_chunk_6",
+        "filename": "rag_paper.pdf",
+        "page_number": 1
+      }
+    ],
+    "context_truncated": false
+  },
+  "answer": {
+    "llm_called": true,
+    "text": "RAG uses a dense neural retriever that is pre‑trained with DPR (Dense Passage Retrieval) and indexed over Wikipedia. The system can also be swapped with a BM25 word‑overlap retriever in ablation studies, but its default retriever is the DPR dense retriever【S1】【S4】",
+    "insufficient_context": false,
+    "cited_numbers": [
+      1,
+      4
+    ],
+    "invalid_citation_numbers": [],
+    "source_label": "S{n}",
+    "model": "openai/gpt-oss-20b",
+    "latency_ms": 802.0294000016293,
+    "cached": true,
+    "prompt_tokens": 684,
+    "completion_tokens": 107
+  },
+  "grade": {
+    "faithfulness": 1.0,
+    "answer_relevance": 1.0,
+    "context_relevance": 1.0,
+    "answer_correctness": 1.0,
+    "claims": [
+      {
+        "claim": "RAG uses a dense neural retriever that is pre‑trained with DPR (Dense Passage Retrieval) and indexed over Wikipedia.",
+        "supported": true,
+        "sources": [
+          "S1",
+          "S4"
+        ]
+      },
+      {
+        "claim": "The system can also be swapped with a BM25 word‑overlap retriever in ablation studies.",
+        "supported": true,
+        "sources": [
+          "S2"
+        ]
+      },
+      {
+        "claim": "its default retriever is the DPR dense retriever",
+        "supported": true,
+        "sources": [
+          "S1"
+        ]
+      }
+    ],
+    "context_judgements": [
+      {
+        "source": "S1",
+        "relevant": true
+      },
+      {
+        "source": "S2",
+        "relevant": true
+      },
+      {
+        "source": "S3",
+        "relevant": true
+      },
+      {
+        "source": "S4",
+        "relevant": true
+      },
+      {
+        "source": "S5",
+        "relevant": true
+      }
+    ],
+    "reasoning": "The answer directly states that RAG’s default retriever is the DPR dense retriever, which matches the reference answer, and it is fully supported by the provided sources. All claims are backed by the context, and the answer addresses the question completely.",
+    "error": null,
+    "model": "openai/gpt-oss-120b",
+    "cached": true
+  },
+  "llm_requests": 0,
+  "notes": [],
+  "total_ms": 16605.602827999974
+}

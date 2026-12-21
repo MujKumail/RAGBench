@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { RunConfig } from '../api/types'
-import { bytes, describeConfig, metricLabel, ms, score, shortModel, signed } from './format'
+import {
+  METRIC_HELP,
+  METRIC_LABELS,
+  METRIC_TECHNICAL,
+  bytes,
+  describeConfig,
+  metricLabel,
+  metricTechnical,
+  ms,
+  score,
+  settingLabel,
+  shortModel,
+  signed,
+} from './format'
 
 describe('number formatting', () => {
   it('shows a dash for missing scores instead of 0', () => {
@@ -26,9 +39,15 @@ describe('number formatting', () => {
     expect(ms(null)).toBe('–')
   })
 
-  it('labels metrics and falls back to the raw key', () => {
-    expect(metricLabel('reciprocal_rank')).toBe('MRR')
+  it('labels metrics in plain words, keeps the technical name, and falls back to the raw key', () => {
+    expect(metricLabel('reciprocal_rank')).toBe('Right passage near the top')
+    expect(metricTechnical('reciprocal_rank')).toMatch(/^MRR/)
     expect(metricLabel('new_metric')).toBe('new_metric')
+    // Every metric has all three: a plain name, a technical name and an explanation.
+    expect(Object.keys(METRIC_TECHNICAL).sort()).toEqual(Object.keys(METRIC_LABELS).sort())
+    expect(Object.keys(METRIC_HELP).sort()).toEqual(Object.keys(METRIC_LABELS).sort())
+    expect(settingLabel('candidate_k')).toBe('candidates before reranking')
+    expect(settingLabel('some_new_setting')).toBe('some new setting')
     expect(shortModel('openai/gpt-oss-20b')).toBe('gpt-oss-20b')
   })
 })

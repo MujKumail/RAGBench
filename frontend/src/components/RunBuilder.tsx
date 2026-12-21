@@ -1,16 +1,13 @@
 import { useState } from 'react'
+import type { ModelCatalog } from '../api/types'
 import { createRun, createSweep, getModels, listPrompts } from '../api/endpoints'
 import type { Run, RunConfigIn, SweepFactor } from '../api/types'
 import { useAction } from '../hooks/useAction'
 import { useAsync } from '../hooks/useAsync'
+import { CHUNKINGS } from '../lib/format'
 import { Button, Checkbox, ErrorNotice, Field, Notice, Panel, Select, TextInput } from './ui'
+import { GOALS, type Goal } from '../lib/goals'
 
-const CHUNKINGS = [
-  { chunk_size: 200, chunk_overlap: 40 },
-  { chunk_size: 400, chunk_overlap: 80 },
-  { chunk_size: 600, chunk_overlap: 120 },
-  { chunk_size: 800, chunk_overlap: 160 },
-]
 const TOP_KS = [3, 5, 10]
 const MAX_RUNS = 24
 const DAILY_LIMIT_HINT = 'The Groq free tier allows about 100 requests per model per day.'
@@ -21,7 +18,7 @@ type VaryKey = 'embedding' | 'chunking' | 'rerank' | 'top_k'
  * Configure one run, or a controlled sweep: the base configuration plus the settings
  * to vary. Every combination of the ticked levels becomes one run.
  */
-export function RunBuilder({
+function CustomRunForm({
   experimentId,
   questionCount,
   onStarted,
@@ -218,5 +215,121 @@ export function RunBuilder({
         </div>
       </form>
     </Panel>
+  )
+}
+
+/**
+ * Start runs by saying what you want to find out. Each goal is a ready-made controlled
+ * comparison (one setting varied, everything else fixed); "Choose every setting myself"
+ * opens the full form.
+ */
+export function RunBuilder({
+  experimentId,
+  questionCount,
+  llmConfigured,
+  onStarted,
+}: {
+  experimentId: number
+  questionCount: number
+  llmConfigured: boolean
+  onStarted: () => void
+}) {
+  const models = useAsync(getModels)
+  const [goalId, setGoalId] = useState<string>(GOALS[0].id)
+  const [verifiedOnly, setVerifiedOnly] = useState(false)
+  const catalog: ModelCatalog | null = models.data
+  const goal: Goal | undefined = GOALS.find((g) => g.id === goalId)
+  const plan = goal && catalog ? goal.plan(catalog) : null
+
+  const start = useAction((): Promise<Run | Run[]> => {
+    const base = { ...plan!.base, verified_only: verifiedOnly }
+    return plan!.factors.length ? createSweep(experimentId, base, plan!.factors) : createRun(experimentId, plan!.label, base)
+  })
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (await start.run()) onStarted()
+  }
+
+  const runs = plan ? plan.factors.reduce((n, f) => n * f.levels.length, 1) : 0
+  const requests = plan?.base.mode === 'full' ? runs * questionCount * 2 : 0
+  const unavailable = (g: Goal) =>
+    g.needsLlm && !llmConfigured ? 'Needs an LLM key on the server (GROQ_API_KEY).'
+      : catalog && g.available && !g.available(catalog) ? g.availableHint ?? 'Not available with the installed models.' : null
+
+  return (
+    <div className="space-y-4">
+      <fieldset>
+        <legend className="mb-3 font-semibold text-ink">What do you want to find out?</legend>
+        <div className="grid gap-2 md:grid-cols-2">
+          {[...GOALS, null].map((g) => {
+            const id = g?.id ?? 'custom'
+            const why = g ? unavailable(g) : null
+            const chosen = goalId === id
+            return (
+              <label
+                key={id}
+                className={`flex cursor-pointer gap-3 rounded-lg border px-4 py-3 text-sm ${
+                  chosen ? 'border-ink bg-surface shadow-sm' : 'border-rule bg-surface hover:border-rule-strong'
+                } ${why ? 'cursor-not-allowed opacity-60' : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="goal"
+                  value={id}
+                  checked={chosen}
+                  disabled={!!why}
+                  onChange={() => setGoalId(id)}
+                  className="mt-1 h-4 w-4 accent-[var(--ink)]"
+                />
+                <span>
+                  <span className="block font-medium text-ink">{g?.title ?? 'Choose every setting myself'}</span>
+                  <span className="mt-0.5 block text-muted">
+                    {why ?? g?.summary ?? 'The full form: any model, chunk size, top K, reranker, prompt and answer model, and which settings to vary.'}
+                  </span>
+                  {g && !why && <span className="mt-1 block text-xs text-muted">{g.cost(questionCount)}</span>}
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
+
+      {goalId === 'custom' ? (
+        <CustomRunForm experimentId={experimentId} questionCount={questionCount} onStarted={onStarted} />
+      ) : (
+        goal && (
+          <Panel>
+            <form onSubmit={onSubmit} className="space-y-4">
+              <div>
+                <p className="font-medium text-ink">{goal.title}</p>
+                <p className="mt-1 max-w-[75ch] text-sm text-muted">{goal.explain}</p>
+              </div>
+              {plan && (
+                <ul className="list-disc space-y-0.5 pl-5 text-sm text-ink">
+                  {plan.runs.map((r) => <li key={r}>{r}</li>)}
+                </ul>
+              )}
+              <p className="text-sm text-muted">{plan?.fixed}</p>
+              <Checkbox
+                label="Verified questions only"
+                hint="Leave out questions nobody has checked yet."
+                checked={verifiedOnly}
+                onChange={(e) => setVerifiedOnly(e.target.checked)}
+              />
+              {requests > 100 && (
+                <Notice tone="warning">
+                  Up to {requests} LLM requests may exceed today’s free quota. {DAILY_LIMIT_HINT} A run that hits the limit stops and can be resumed later.
+                </Notice>
+              )}
+              {start.error && <ErrorNotice message={start.error} />}
+              <Button type="submit" variant="primary" pending={start.pending} disabled={!plan || !!unavailable(goal)}>
+                {runs === 1 ? 'Start the run' : `Start ${runs} runs`}
+              </Button>
+            </form>
+          </Panel>
+        )
+      )}
+    </div>
   )
 }

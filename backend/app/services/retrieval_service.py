@@ -10,7 +10,7 @@ Both steps are separate so an experiment can prepare once and then retrieve per 
 """
 
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -74,6 +74,9 @@ class RetrievalResult:
     search_ms: float
     rerank_ms: float | None
     total_ms: float
+    # Every FAISS candidate in search order, with its reranker score when reranking ran:
+    # shows what reranking chose from (the pipeline trace uses it).
+    candidates: list[RetrievedChunk] = field(default_factory=list)
 
 
 def prepare_collection(
@@ -168,6 +171,7 @@ def retrieve(
         scores = reranker.score(query, [c.content for c in candidates])
         rerank_ms = (time.perf_counter() - t) * 1000
         order = sorted(range(len(candidates)), key=lambda i: (-scores[i], candidates[i].rank))
+        scored = [replace(c, rerank_score=scores[i]) for i, c in enumerate(candidates)]
         results = [
             _replace_rank(candidates[i], new_rank, scores[i])
             for new_rank, i in enumerate(order[:top_k], start=1)
@@ -175,6 +179,7 @@ def retrieve(
         pre_rerank = candidates[:top_k]
     else:
         results = candidates[:top_k]
+        scored = candidates
 
     return RetrievalResult(
         query=query,
@@ -188,6 +193,7 @@ def retrieve(
         search_ms=search_ms,
         rerank_ms=rerank_ms,
         total_ms=(time.perf_counter() - started) * 1000,
+        candidates=scored,
     )
 
 

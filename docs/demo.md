@@ -4,13 +4,15 @@ Uses the Docker stack (`docker compose up -d --build`, then <http://localhost:80
 paper *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks* (arXiv:2005.11401v4).
 Steps 1–4 need no Groq key; step 5 does.
 
-## 1. Overview
+## 1. Home
 
-![Overview](images/overview.png)
+![Home](images/home.png)
 
-The top line shows that the API and database are reachable. The four numbered steps are the
-workflow: documents, ground truth, experiments, findings. *Ground truth* counts verified
-questions: scores mean little until the labels behind them are checked.
+The top line shows that the API, the database and the LLM key are ready. *Your progress* lists
+the five steps (add a document, write questions, set up an experiment, run it, read the result)
+with where you stand and a button for the next one; every other page repeats this as a compact
+tracker. On a fresh installation, *Load the sample project* fetches the paper and its 15 verified
+questions in one step, which replaces steps 2 and 3 below.
 
 ## 2. Upload the paper
 
@@ -27,15 +29,29 @@ checked each one occurs exactly once on its page.
 
 ![Dataset](images/dataset.png)
 
+To add a question yourself (on an editable dataset version), *Add question* opens the page text
+under the form. Type a phrase into *Find the page that mentions…* to jump to the right page,
+select the passage with the mouse, and click *Add as evidence* once it says *Found once on this
+page*. Added passages are highlighted. With a Groq key, *Draft with AI* suggests questions from
+a page; they are saved as unverified, tagged *AI draft*, and need checking like any other.
+
+![Selecting evidence in the page text](images/evidence-picker.png)
+
 ## 4. Run a retrieval experiment (no LLM calls)
 
-*Experiments → New experiment*: a name, the research question, and the dataset version. On the
-experiment's page, *Configure runs*:
+*Experiments → New experiment*: a name, the research question, and the dataset version. The
+experiment's page asks *What do you want to find out?*:
 
-* *What to evaluate*: *Retrieval only (free, no LLM)*; keep the other settings.
-* Under *Vary one setting (controlled experiment)* tick *Reranking (off and on)*.
+* Keep *Does reranking help find the right passages?* (2 runs, free). The panel lists the two
+  runs and what stays the same.
 * *Start 2 runs*. They queue and finish in well under a minute (the first waits for the models to
-  download inside the container); the page updates while they run.
+  download inside the container). Each run says where it stands, for example "Waiting: runs go
+  one at a time…" or "5 of 15 questions done, about 1 minute left".
+
+*Choose every setting myself* opens the full form (any model, chunk size, top K, reranker,
+prompt, and several settings varied at once).
+
+![What do you want to find out?](images/goals.png)
 
 Open a run to see per-question retrieved chunks, which were relevant, and the scores before and
 after reranking.
@@ -48,10 +64,22 @@ reasoning, and whether the model correctly declined the unanswerable questions.
 
 ![Run detail](images/run-detail.png)
 
+### Step by step
+
+Open a question on the run page and click *See this question step by step*. *Try a question*
+opens with that run's settings and shows the question going through each stage: the 20 closest
+chunks, how reranking reordered them (and what it left out), the exact prompt, the answer with
+clickable citations, and the judge's claims. Chunks that hold the answer are marked. Because the
+run's answers are saved, this sends no new LLM requests.
+
+![Reranking, step by step](images/try-rerank.png)
+
 ## 6. Compare
 
-*Analytics*: pick the experiment and a metric, tick the baseline run first, then the others.
-The difference chart shows the mean per-question difference with its 95% interval; an interval
+*Results*: pick the experiment and a measure, tick the baseline run first, then the others (or
+*Compare all runs*). The page starts with a verdict in plain words, for example "#28 rerank is
+better than #27 no rerank at 'Right passage near the top'", and a one-word verdict for every
+measure. Under *Show statistical details*, the difference chart shows the mean per-question difference with its 95% interval; an interval
 crossing the dashed line means this dataset cannot tell the runs apart. Every chart has *Show as
 table*. If the runs differ in more than one setting, a warning says the difference cannot be
 attributed to a single factor.

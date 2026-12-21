@@ -310,3 +310,148 @@ export interface Comparison {
     values: Record<string, Record<string, number | null>>
   }[]
 }
+
+/** Where the user stands in the five-step workflow (GET /workflow). */
+export interface WorkflowStatus {
+  documents: number
+  pages: number
+  datasets: number
+  questions: number
+  verified_questions: number
+  experiments: number
+  runs: number
+  active_runs: number
+  completed_runs: number
+  latest_experiment_id: number | null
+  compare_experiment_id: number | null
+  compare_run_ids: number[]
+  /** Whether an LLM key is configured on the server. The key itself is never sent. */
+  llm_configured: boolean
+  sample_loaded: boolean
+}
+
+export interface SampleResult {
+  title: string
+  document_id: number
+  dataset_id: number
+  document_created: boolean
+  dataset_created: boolean
+}
+
+// ---- step-by-step trace (POST /rag/trace) -------------------------------------------
+
+export interface TraceRequest {
+  question?: string
+  question_id?: number | null
+  document_ids?: number[]
+  chunk_size?: number
+  chunk_overlap?: number
+  embedding_model?: string
+  top_k?: number
+  rerank?: boolean
+  reranker_model?: string | null
+  candidate_k?: number | null
+  generate?: boolean
+  grade?: boolean
+  use_cache?: boolean
+  llm_model?: string | null
+  prompt_version?: string | null
+  reasoning_effort?: 'low' | 'medium' | 'high' | null
+  judge_model?: string | null
+  judge_prompt_version?: string | null
+}
+
+export interface TraceChunk {
+  chunk_id: string
+  document_id: number
+  filename: string
+  page_number: number
+  content: string
+  similarity: number
+  /** Position in the similarity search (1 = most similar). */
+  search_rank: number
+  rerank_score: number | null
+  /** Position among the chunks given to the model; null when left out. */
+  final_rank: number | null
+  /** Whether the chunk holds answer evidence; null when the question has no answer key. */
+  relevant: boolean | null
+}
+
+export interface Trace {
+  question: string
+  split: {
+    documents: { id: number; filename: string; page_count: number; chunk_count: number }[]
+    chunk_size: number
+    chunk_overlap: number
+    chunk_count: number
+    indexes_built: number
+    embedding_model: string
+    dimensions: number
+  }
+  search: {
+    embedding_model: string
+    candidate_k: number
+    top_k: number
+    embed_ms: number
+    search_ms: number
+    candidates: TraceChunk[]
+  }
+  rerank: { reranker_model: string; rerank_ms: number | null } | null
+  answer_key: {
+    question_id: number
+    question_key: string
+    answerable: boolean
+    verified: boolean
+    reference_answer: string
+    evidence: { page_number: number; quote: string; relevant_chunk_ids: string[] }[]
+    relevant_chunk_ids: string[]
+    scores: Record<string, number | null>
+  } | null
+  prompt: {
+    version: string
+    sha256: string
+    messages: { role: string; content: string }[]
+    sources: { number: number; label: string; chunk_id: string; filename: string; page_number: number }[]
+    context_truncated: boolean
+  } | null
+  answer: {
+    llm_called: boolean
+    text: string
+    insufficient_context: boolean
+    cited_numbers: number[]
+    invalid_citation_numbers: number[]
+    /** How the answer cites sources, e.g. "S{n}". */
+    source_label: string
+    model: string
+    latency_ms: number | null
+    cached: boolean
+    prompt_tokens: number | null
+    completion_tokens: number | null
+  } | null
+  grade: {
+    faithfulness: number | null
+    answer_relevance: number | null
+    context_relevance: number | null
+    answer_correctness: number | null
+    claims: { claim: string; supported: boolean; sources: string[] }[]
+    context_judgements: { source: string; relevant: boolean }[]
+    reasoning: string
+    error: string | null
+    model: string
+    cached: boolean
+  } | null
+  /** Requests actually sent to the LLM provider; saved answers that were reused are not counted. */
+  llm_requests: number
+  notes: string[]
+  total_ms: number
+}
+
+/** POST /datasets/{id}/draft-questions: questions an LLM drafted from one page, saved unverified. */
+export interface DraftResult {
+  added: Question[]
+  rejected: { question: string; reason: string }[]
+  model: string
+  /** Served from the LLM cache: no request was sent. */
+  cached: boolean
+  page_truncated: boolean
+}

@@ -1,0 +1,19 @@
+{
+    "documents": 1,
+    "pages": 19,
+    "datasets": 2,
+    "questions": 30,
+    "verified_questions": 15,
+    "experiments": 4,
+    "runs": 30,
+    "active_runs": 0,
+    "completed_runs": 30,
+    "latest_experiment_id": 4,
+    "compare_experiment_id": 4,
+    "compare_run_ids": [
+        29,
+        30
+    ],
+    "llm_configured": true,
+    "sample_loaded": true
+}

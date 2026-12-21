@@ -1,0 +1,26 @@
+# Drafts evaluation questions from one page of a document.
+#
+# Never edit a released version in place; copy to question_draft_v2.toml.
+# Placeholders: {page_number}, {page_text}, {count}, {existing_questions}.
+#
+# Drafts are never trusted: every quote is checked against the stored page text in code,
+# and every saved question is marked unverified until a person checks it against the PDF.
+
+version = "v1"
+description = "Drafts question / answer / evidence-quote triples from one page; output is checked in code and saved unverified."
+
+system = """You write evaluation questions for a retrieval system. Each question must be answerable from the page you are given, by a reader who has the whole document but does not know which page to look at. Every quote you give must be copied character for character from the page. Respond with JSON only."""
+
+user = """Write up to {count} questions about page {page_number} of a document.
+
+Rules:
+1. Each question asks about one specific fact stated on this page. Name the thing it asks about, so it makes sense on its own (no "this paper", "the table above", "the authors").
+2. reference_answer: a short correct answer, using only this page.
+3. quote: the shortest passage from the page that contains the answer, copied exactly, 1 to 3 sentences. Do not fix typos, hyphenation or spacing.
+4. category: one of single_fact, definition, number, list, comparison.
+5. Do not repeat or rephrase these existing questions:
+{existing_questions}
+6. If the page has fewer than {count} good facts (for example it is mostly references or a table of numbers), return fewer questions.
+
+PAGE {page_number}:
+{page_text}"""

@@ -11,8 +11,9 @@ import {
   updateQuestion,
 } from '../api/endpoints'
 import type { Question, QuestionIn } from '../api/types'
+import { DraftQuestions } from '../components/DraftQuestions'
 import { QuestionForm } from '../components/QuestionForm'
-import { toQuestionIn } from '../lib/questions'
+import { isAiDraft, toQuestionIn } from '../lib/questions'
 import {
   Button,
   ErrorNotice,
@@ -27,6 +28,7 @@ import {
 } from '../components/ui'
 import { useAction } from '../hooks/useAction'
 import { useAsync } from '../hooks/useAsync'
+import { useWorkflow } from '../hooks/useWorkflow'
 
 function downloadJson(data: unknown, filename: string) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
@@ -40,7 +42,9 @@ export function DatasetDetailPage() {
   const navigate = useNavigate()
   const dataset = useAsync(useCallback(() => getDataset(id), [id]))
   const documents = useAsync(listDocuments)
-  const [editing, setEditing] = useState<number | 'new' | null>(null)
+  const [editing, setEditing] = useState<number | 'new' | 'draft' | null>(null)
+  const workflow = useWorkflow()
+  const llmReady = workflow.data?.llm_configured ?? false
   const [open, setOpen] = useState<Set<number>>(new Set())
 
   const save = useAction((body: QuestionIn, questionId?: number) =>
@@ -144,9 +148,21 @@ export function DatasetDetailPage() {
       <Section
         title="Questions"
         actions={!d.locked && editing === null && (
-          <Button variant="primary" onClick={() => { save.reset(); setEditing('new') }}>Add question</Button>
+          <>
+            <Button
+              onClick={() => setEditing('draft')}
+              disabled={!llmReady || !documents.data?.length}
+              title={llmReady ? undefined : 'Needs an LLM key on the server (GROQ_API_KEY)'}
+            >
+              Draft with AI
+            </Button>
+            <Button variant="primary" onClick={() => { save.reset(); setEditing('new') }}>Add question</Button>
+          </>
         )}
       >
+        {editing === 'draft' && documents.data && (
+          <DraftQuestions datasetId={id} documents={documents.data} onDone={dataset.reload} onClose={() => setEditing(null)} />
+        )}
         {editing === 'new' && documents.data && (
           <Panel className="mb-6">
             <QuestionForm
@@ -188,6 +204,7 @@ export function DatasetDetailPage() {
                         {!q.answerable && <Tag>unanswerable</Tag>}
                         {q.category && q.category !== 'unanswerable' && <Tag>{q.category}</Tag>}
                         {q.answerable && <Tag>{q.evidence.length} evidence</Tag>}
+                        {isAiDraft(q.notes) && <Tag>AI draft</Tag>}
                         {q.verified ? (
                           <Tag tone="good"><Icon name="check" className="h-3 w-3" /> verified</Tag>
                         ) : (

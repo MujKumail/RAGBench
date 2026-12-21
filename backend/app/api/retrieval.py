@@ -111,7 +111,7 @@ def search(
     )
     data = asdict(result)
     return SearchResponse(
-        **{k: v for k, v in data.items() if k not in ("results", "pre_rerank")},
+        **{k: v for k, v in data.items() if k not in ("results", "pre_rerank", "candidates")},
         indexes_built=collection.indexes_built,
         results=[RetrievedChunkOut(**r) for r in data["results"]],
         pre_rerank=(

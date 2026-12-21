@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { DocumentInfo, Question, QuestionIn } from '../api/types'
+import { EvidencePicker } from './EvidencePicker'
 import { Button, Checkbox, ErrorNotice, Field, Select, TextArea, TextInput } from './ui'
 
 interface EvidenceRow {
@@ -40,6 +41,8 @@ export function QuestionForm({
     initial?.evidence.map((e) => ({ document_id: e.document_id, page_number: e.page_number, quote: e.quote })) ?? [],
   )
   const firstDoc = documents[0]?.id ?? 0
+  // New questions start with the page reader open; existing ones open it on their first passage.
+  const [picking, setPicking] = useState(!initial && documents.length > 0)
 
   function updateRow(i: number, patch: Partial<EvidenceRow>) {
     setEvidence((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
@@ -94,8 +97,22 @@ export function QuestionForm({
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium text-ink">Evidence passages</legend>
           <p className="text-xs text-muted">
-            Copy each quote exactly from the document’s extracted text (whitespace may differ). Add every passage that answers the question, not just one.
+            Select each passage in the page text below (or type it exactly as extracted; whitespace may differ). Add every passage that answers the question, not just one.
           </p>
+          {picking ? (
+            <EvidencePicker
+              documents={documents}
+              initial={evidence[0] ?? initial?.evidence[0]}
+              chosen={evidence}
+              onAdd={(row) => setEvidence((rows) => [...rows, row])}
+            />
+          ) : (
+            documents.length > 0 && (
+              <Button onClick={() => setPicking(true)}>
+                {evidence.length ? 'Check or add passages in the page text' : 'Pick a passage from the page text'}
+              </Button>
+            )
+          )}
           {evidence.map((row, i) => (
             <div key={i} className="grid gap-3 rounded-md border border-rule p-3 md:grid-cols-[1fr_90px_auto]">
               <Field label="Document">
@@ -122,7 +139,7 @@ export function QuestionForm({
             disabled={!firstDoc}
             onClick={() => setEvidence((rows) => [...rows, { document_id: firstDoc, page_number: 1, quote: '' }])}
           >
-            Add evidence passage
+            Type a passage instead
           </Button>
         </fieldset>
       )}

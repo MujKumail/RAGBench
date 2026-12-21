@@ -40,3 +40,10 @@ class UnsupportedMediaTypeError(AppError):
 class InvalidInputError(AppError):
     status_code = 422
     code = "invalid_input"
+
+
+class SampleUnavailableError(AppError):
+    """The sample project's files could not be fetched or did not match what is expected."""
+
+    status_code = 502
+    code = "sample_unavailable"

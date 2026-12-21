@@ -138,7 +138,7 @@ flowchart TD
 |---|---|
 | `api/` | Axios client, typed endpoint functions and types mirroring the OpenAPI schema. Components never call Axios directly. |
 | `hooks/` | `useAsync` (loading, error, reload that keeps data on screen, polling) and `useAction` (mutations). |
-| `pages/` | Overview, documents, datasets, experiments, run detail, analytics. Each page is its own lazily loaded chunk. |
+| `pages/` | Home (step guide), documents, datasets, experiments, run detail, results, try a question. Each page is its own lazily loaded chunk. |
 | `components/` | UI primitives, the question form, the run builder, charts (every chart has a table view). |
 | `lib/` | Formatting and small pure helpers. |
 

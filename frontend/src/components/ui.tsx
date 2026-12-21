@@ -2,6 +2,7 @@
  * Small, shared UI building blocks. Pages compose these; styling lives here so every
  * page looks and behaves the same (loading, errors, empty states, focus, dark mode).
  */
+import { useId } from 'react'
 import type {
   ButtonHTMLAttributes,
   ComponentProps,
@@ -214,6 +215,28 @@ export function Button({
   )
 }
 
+/** A link styled as a button, for actions that move to another page. */
+export function ButtonLink({
+  to,
+  variant = 'secondary',
+  children,
+  className = '',
+}: {
+  to: string
+  variant?: ButtonVariant
+  children: ReactNode
+  className?: string
+}) {
+  return (
+    <Link
+      to={to}
+      className={`inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${BUTTON_STYLES[variant]} ${className}`}
+    >
+      {children}
+    </Link>
+  )
+}
+
 export function Field({
   label,
   hint,
@@ -321,3 +344,34 @@ export function ProgressBar({ value, max, label }: { value: number; max: number;
     </div>
   )
 }
+
+// ---- explanations ------------------------------------------------------------------
+
+/**
+ * A small ⓘ button that explains a term. The text shows on hover and on keyboard focus
+ * (Escape hides it), and screen readers get it as the button's description.
+ */
+export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  const id = useId()
+  return (
+    <span className="group/tip relative inline-flex align-middle">
+      <button
+        type="button"
+        aria-label={label}
+        aria-describedby={id}
+        onKeyDown={(e) => { if (e.key === 'Escape') e.currentTarget.blur() }}
+        className="rounded-full text-muted hover:text-ink focus-visible:text-ink"
+      >
+        <Icon name="info" className="h-3.5 w-3.5" />
+      </button>
+      <span
+        role="tooltip"
+        id={id}
+        className="pointer-events-none invisible absolute top-full left-1/2 z-30 mt-1.5 w-64 -translate-x-1/2 rounded-md bg-ink px-3 py-2 text-left text-xs leading-snug font-normal whitespace-normal text-paper opacity-0 shadow-lg transition-opacity group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100"
+      >
+        {children}
+      </span>
+    </span>
+  )
+}
+

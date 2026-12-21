@@ -23,6 +23,7 @@ _VERSION = re.compile(r"^v\d+$")
 REQUIRED_PLACEHOLDERS: dict[str, tuple[str, ...]] = {
     "rag_answer": ("context", "question"),
     "judge": ("question", "reference_answer", "context", "answer"),
+    "question_draft": ("page_number", "page_text", "count", "existing_questions"),
 }
 
 

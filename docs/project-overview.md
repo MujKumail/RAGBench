@@ -88,6 +88,13 @@ RAGBench makes this a controlled experiment:
   checked it against the PDF.
 * Quotes are checked on entry: a quote that doesn't occur exactly once on its page is rejected
   with a clear message.
+* **Selecting evidence**: the question form shows the document's page text with a "find the
+  page that mentions…" search. Selecting a passage with the mouse checks it the same way
+  (found exactly once) before it can be added; added passages are highlighted.
+* **AI-drafted questions**: the answer model reads one page and proposes questions, answers and
+  quotes (`POST /datasets/{id}/draft-questions`, prompt `question_draft_v1.toml`). Each quote
+  is checked against the page; failures and repeats are listed with the reason; the rest are
+  saved **unverified** with a note naming the model, and tagged *AI draft* in the dashboard.
 * **Versioning**: once a run uses a dataset version, that version is locked; edits go into a
   new version, so stored scores always match the labels they were computed with.
 * Import and export datasets as JSON.
@@ -108,8 +115,13 @@ RAGBench makes this a controlled experiment:
   * **full mode**: retrieval, generation and judging.
 * A **sweep** starts one run per combination of settings, up to 24 runs: for example 2 embedding
   models × 3 chunk sizes × reranking off/on.
+* **Goals**: the run form starts with *What do you want to find out?* Five ready-made
+  comparisons (does reranking help; which chunk size; which embedding model; how good are the
+  answers; does reranking give better answers) each vary one setting with the rest fixed and show
+  their cost. *Choose every setting myself* opens the full form.
 * Runs execute in the background. You can watch progress, **cancel**, and **resume** (finished
-  questions are kept).
+  questions are kept). Progress is given in words: time left from the pace so far, waiting for
+  other runs, or how a run stopped and what resuming does.
 * Per-question results, viewable in the dashboard and downloadable as **CSV**.
 
 ### Analysis
@@ -121,8 +133,26 @@ RAGBench makes this a controlled experiment:
 * **Markdown report** generated from stored results.
 
 ### Dashboard (React)
-Pages: Overview, Documents, Document detail, Datasets, Dataset detail, Experiments,
-Experiment detail, Run detail, Analytics. They work on phone-width screens too.
+Pages: Home, Documents, Document detail, Datasets, Dataset detail, Experiments,
+Experiment detail, Run detail, Results, Try a question. They work on phone-width screens too.
+
+Made for people new to RAG evaluation:
+* **Home** lists the five steps (add a document, write questions, set up an experiment, run it,
+  read the result) with progress and a button for the next step. Every other page shows the
+  same steps as a compact tracker.
+* **Load the sample project**: one click downloads the RAG paper from arXiv (accepted only if
+  its SHA-256 matches) and imports its 15 verified questions.
+* **Plain-language metric names** ("Found the evidence", "Right passage near the top",
+  "Sticks to the sources"…), each with an ⓘ explaining it and giving the technical name.
+* **Verdicts on Results**: "#28 is better than #27 at …, probably not chance", "Can't tell yet",
+  or "No difference", from the same 95% interval rule; the charts and tables stay under
+  *Show statistical details*.
+* **Try a question** shows one question going through the pipeline in six stages (split,
+  search, rerank, prompt, answer, grade): the order before and after reranking with movement
+  ("↑ from 6th"), chunks reranking left out, the exact prompt, citations that open their source,
+  and the judge's claims. A dataset question also shows its answer key, and chunks that hold the
+  answer are marked. *See this question step by step* on a run's page opens it with that run's
+  settings, so saved answers are reused.
 
 ### Developer API
 Every feature, plus some that are not in the dashboard (single search, single question answer,
@@ -148,8 +178,8 @@ interactive documentation at `http://localhost:8000/docs`.
 | Styling | Tailwind CSS 4 | Layout and design |
 | Charts | Recharts 3 | Metric and difference charts |
 | Routing / HTTP | React Router, Axios | Pages; API calls |
-| Backend tests | pytest, pytest-cov | 246 tests, about 95% coverage |
-| Frontend tests | Vitest, Testing Library, jsdom | 36 tests |
+| Backend tests | pytest, pytest-cov | 271 tests, about 95% coverage |
+| Frontend tests | Vitest, Testing Library, jsdom | 78 tests |
 | Linting | oxlint | Frontend code checks |
 | Packaging | Docker, Docker Compose, nginx | Three-container deployment |
 
@@ -191,6 +221,17 @@ interactive documentation at `http://localhost:8000/docs`.
 
 ## 5. How the system works, step by step
 
+### Flow 0: where am I? (the step guide)
+`GET /api/workflow` ([api/workflow.py](../backend/app/api/workflow.py) →
+[services/workflow_service.py](../backend/app/services/workflow_service.py)) returns counts:
+documents, questions in the newest version of each set, experiments, runs by state, and the
+latest experiment with two finished runs. [lib/workflow.ts](../frontend/src/lib/workflow.ts)
+turns them into the five steps; the Home page and the tracker both use it. The tracker refreshes
+after every change made through the API (the client fires a "data changed" event) and while
+runs are in progress. `POST /api/sample`
+([services/sample_service.py](../backend/app/services/sample_service.py)) loads the sample
+project, reusing existing copies.
+
 ### Flow 1: uploading a document
 1. The dashboard sends the PDF to `POST /api/documents/upload` ([api/documents.py](../backend/app/api/documents.py)).
 2. [services/storage.py](../backend/app/services/storage.py) checks type, signature and size, and
@@ -231,6 +272,15 @@ interactive documentation at `http://localhost:8000/docs`.
    [generation/llm_client.py](../backend/app/generation/llm_client.py), which calls Groq with
    timeouts and retries and turns provider problems into clear errors.
 4. The generator parses the citations, flags invalid ones, and detects `INSUFFICIENT_CONTEXT`.
+
+### Flow 3b: one question, step by step
+`POST /api/rag/trace` ([api/rag.py](../backend/app/api/rag.py) →
+[services/trace_service.py](../backend/app/services/trace_service.py)) runs Flows 2 and 3 for one
+question and keeps what each stage did: chunk counts, every search candidate
+(`RetrievalResult.candidates`, with reranker scores), the answer key for a dataset question, the
+prompt messages rebuilt exactly as the generator builds them, the answer and, if asked, the
+judge's grade. Answers go through the same LLM cache as runs. The *Try a question* page
+([pages/TryPage.tsx](../frontend/src/pages/TryPage.tsx)) draws it.
 
 ### Flow 4: scoring
 **Retrieval scoring** uses no LLM:
@@ -347,13 +397,14 @@ five migrations in [backend/alembic/versions/](../backend/alembic/versions/).
 | `health.py` | `/health`: API and database status |
 | `documents.py` | Upload, list, delete, pages, chunks, chunk sets |
 | `retrieval.py` | Model list, FAISS indexes, semantic search |
-| `rag.py` | `/rag/answer`, prompt list |
+| `rag.py` | `/rag/answer`, `/rag/trace` (one question, step by step), prompt list |
 | `datasets.py` | Datasets, versions, questions, import/export, relevant chunks |
 | `evaluation.py` | One-off retrieval evaluation and single-question evaluation |
 | `experiments.py` | Experiments, runs, sweeps, cancel/resume, results, CSV, compare |
+| `workflow.py` | `/workflow` (step-guide counts) and `/sample` (load the sample project) |
 
 **Request/response shapes: `schemas/`**: `document.py`, `retrieval.py`, `rag.py`, `dataset.py`,
-`evaluation.py`, `experiment.py`, `health.py` (Pydantic models; they validate input and define
+`evaluation.py`, `experiment.py`, `health.py`, `workflow.py`, `trace.py` (Pydantic models; they validate input and define
 output).
 
 **Use cases: `services/`**
@@ -364,10 +415,14 @@ output).
 | `document_service.py` | Upload pipeline, chunk sets, deletes |
 | `index_service.py` | Build, load, cache and list FAISS indexes |
 | `retrieval_service.py` | Search across documents, candidate count, reranking |
+| `trace_service.py` | One question through every stage, for *Try a question* |
+| `draft_service.py` | AI-drafted questions: one LLM request, quotes checked, saved unverified |
 | `rag_service.py` | Retrieve + generate for one question |
 | `dataset_service.py` | Datasets, questions, quote checking, versions, locking, import/export |
 | `evaluation_service.py` | Retrieval evaluation over a dataset; single-question answer evaluation |
 | `experiment_service.py` | Experiments, run creation, sweeps, cancel/resume, comparisons |
+| `workflow_service.py` | Counts behind the step guide |
+| `sample_service.py` | The sample project: fixed arXiv URL, SHA-256 check, dataset import, reuse of existing copies |
 
 **RAG and evaluation logic**
 
@@ -403,7 +458,7 @@ Chunk), `vector_index.py`, `dataset.py` (Dataset, Question, EvidencePassage), `e
 | File | Holds |
 |---|---|
 | `alembic/`, `alembic.ini` | Database migrations |
-| `tests/` | 246 tests (one file per module plus API tests; `conftest.py` sets up a separate test database) |
+| `tests/` | 271 tests (one file per module plus API tests; `conftest.py` sets up a separate test database) |
 | `requirements.txt`, `requirements-dev.txt`, `requirements-lock.txt` | Pinned dependencies; the lock file is the exact tested environment |
 | `pyproject.toml` | pytest and tool settings |
 | `Dockerfile`, `docker-entrypoint.sh`, `.dockerignore` | Backend image: CPU-only PyTorch, non-root user, runs migrations then the server |
@@ -415,23 +470,35 @@ Chunk), `vector_index.py`, `dataset.py` (Dataset, Question, EvidencePassage), `e
 | `main.tsx` | Starts React |
 | `App.tsx` | Routes; pages are loaded on demand |
 | `layouts/AppLayout.tsx` | Sidebar navigation and page frame |
-| `pages/DashboardPage.tsx` | Overview: backend status and counts |
+| `pages/DashboardPage.tsx` | Home: setup status, the five-step guide, the sample project offer, running and recent runs |
 | `pages/DocumentsPage.tsx`, `DocumentDetailPage.tsx` | Upload; page text; chunk sets; indexes |
 | `pages/DatasetsPage.tsx`, `DatasetDetailPage.tsx` | Datasets; questions and evidence; versions; import/export |
 | `pages/ExperimentsPage.tsx`, `ExperimentDetailPage.tsx` | Experiments; starting runs and sweeps; progress; cancel/resume |
 | `pages/RunDetailPage.tsx` | Run summary, configuration, per-question details, CSV |
-| `pages/AnalyticsPage.tsx` | Run comparison with charts and tables |
-| `components/RunBuilder.tsx` | Form for run settings and sweep factors |
+| `pages/TryPage.tsx` | Try a question: the six pipeline stages for one question |
+| `pages/AnalyticsPage.tsx` | Results: plain verdicts, then charts and statistics under *Show statistical details* |
+| `components/RunBuilder.tsx` | *What do you want to find out?* goals, and the full form for run settings and sweep factors |
+| `components/RunProgress.tsx` | A run's progress bar and its state in words |
 | `components/QuestionForm.tsx` | Form for a question and its evidence |
+| `components/EvidencePicker.tsx` | Page reader for selecting evidence passages with the mouse |
+| `components/DraftQuestions.tsx` | The *Draft with AI* panel on a dataset |
 | `components/charts.tsx` | Metric bar chart and difference chart with intervals |
 | `components/ui.tsx` | Shared buttons, fields, tables, messages |
 | `components/BackendStatus.tsx` | API/database status indicator |
+| `components/WorkflowTracker.tsx` | The compact step tracker shown above every page except Home and Try a question |
+| `components/MetricName.tsx` | A metric's plain name with an ⓘ explanation and its technical name |
 | `api/client.ts` | Axios instance (`/api`) and error translation |
 | `api/endpoints.ts` | One typed function per backend endpoint |
 | `api/types.ts` | TypeScript versions of the API's data shapes |
 | `hooks/useAsync.ts`, `hooks/useAction.ts` | Loading/polling data; running actions with pending and error state |
+| `hooks/useWorkflow.ts` | The workflow status, refreshed on page changes, after changes and while runs are active |
+| `lib/workflow.ts` | The five steps and the next action, worked out from the counts |
+| `lib/verdict.ts` | Plain-language verdicts from a paired comparison |
+| `lib/trace.ts` | Citations in an answer; how far reranking moved each chunk |
+| `lib/goals.ts` | The ready-made experiments behind *What do you want to find out?* |
+| `lib/progress.ts` | A run's state in words, with the time left |
 | `lib/format.ts`, `lib/questions.ts`, `lib/table.ts` | Metric names and number formatting; question helpers; table data for charts |
-| `*.test.ts(x)`, `test/` | 36 tests, including a smoke test of every page on recorded API data |
+| `*.test.ts(x)`, `test/` | 78 tests, including a smoke test of every page on recorded API data |
 
 Other frontend files: `Dockerfile` and `nginx.conf` (build the app, serve it, proxy `/api`,
 security headers), `vite.config.ts`, `vitest.config.ts`, `package.json`.
@@ -484,11 +551,11 @@ main ones:
 
 | Check | Result |
 |---|---|
-| Backend unit and API tests (pytest) | 246 passing, about 95% line coverage; 10 of them load real models |
-| Frontend tests (Vitest) | 36 passing, including every page rendered with recorded API data |
+| Backend unit and API tests (pytest) | 271 passing, about 95% line coverage; 10 of them load real models |
+| Frontend tests (Vitest) | 78 passing, including every page rendered with recorded API data |
 | Type check, lint, production build | Clean (2 known lint warnings in `AnalyticsPage.tsx`) |
 | End-to-end API check against Docker | 72 / 72 passing (upload → datasets → runs → compare → deletes, with real Groq calls) |
-| Browser click-through against Docker | 21 / 21 passing (every page and main action, phone width) |
+| Browser click-through against Docker | 22 / 22 passing (step guide and tracker, every page and main action, phone width) |
 | Reproducibility | Run #18 repeated on Windows (#29) and in Docker on Linux (#30): identical chunks, order and metrics |
 
 Tests use a separate database and are prevented from starting the real background worker, so they never change development data.
@@ -504,8 +571,8 @@ docker compose up -d --build
 * Dashboard: <http://localhost:8080>
 * API documentation: <http://localhost:8000/docs>
 
-Typical workflow: upload a PDF → add chunk sets → create a dataset with evidence quotes and
-verify it → create an experiment → start a sweep → compare runs in Analytics → download CSV or
+On Home, *Load the sample project* skips the first two steps. Typical workflow: upload a PDF → add chunk sets → create a dataset with evidence quotes and
+verify it → create an experiment → start a sweep → compare runs in Results → download CSV or
 generate a report. Local development without Docker is described in the [README](../README.md).
 
 ## 13. Results so far

@@ -21,6 +21,7 @@ All paths start with `/api`. Request and response bodies are JSON unless noted.
   (409, e.g. a locked dataset), `payload_too_large` (413), `unsupported_media_type` (415),
   `model_unavailable` (503), `llm_not_configured`, `llm_rate_limited`, `llm_request_rejected`,
   `llm_invalid_response` and `llm_error` (Groq problems), `http_error` (e.g. an unknown path) and
+  `sample_unavailable` (502: the sample paper could not be downloaded or did not match) and
   `internal_error` (500).
 * **Long work** (experiment runs) returns `202 Accepted` immediately; poll the run.
 * **Responses** declare `charset=utf-8`, so PowerShell 5.1 shows non-ASCII text correctly.
@@ -30,6 +31,13 @@ All paths start with `/api`. Request and response bodies are JSON unless noted.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | API and database status. 503 when the database is unreachable. |
+
+## Guidance
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/workflow` | Counts behind the dashboard's step guide: documents, questions (newest version of each set), experiments, runs, the latest experiment with two finished runs to compare, and whether an LLM key is configured (a yes/no only; the key is never returned). |
+| POST | `/sample` | Load the sample project: downloads arXiv:2005.11401v4 from a fixed URL, accepts it only if its SHA-256 matches, and imports `data/datasets/rag_paper_v2.json`. Reuses an existing copy of either, so it is safe to call again. |
 
 ## Documents and chunking
 
@@ -65,6 +73,7 @@ POST /api/retrieval/search
 |---|---|---|
 | GET | `/prompts` | Available prompt template versions and their hashes. |
 | POST | `/rag/answer` | Retrieve, then answer with the Groq LLM using only the retrieved chunks, with `[S1]`-style citations. Returns `INSUFFICIENT_CONTEXT` when the sources do not contain the answer. One LLM request. |
+| POST | `/rag/trace` | One question through every stage, for the *Try a question* page: chunk counts, every search candidate with its similarity, reranker score and final position, the answer key (when `question_id` names a dataset question), the exact prompt messages, the answer and, with `grade: true`, the judge's scores. Options: `generate` (default true), `grade` (default false; needs `generate`), `use_cache` (default true), plus the search and run settings (`top_k` ≤ 20, `candidate_k` ≤ 50, `llm_model`, `prompt_version`, `reasoning_effort`, `judge_model`, `judge_prompt_version`). At most two LLM requests; `llm_requests` in the response counts those actually sent (reused saved answers are free). |
 
 ## Evaluation datasets
 
@@ -74,6 +83,7 @@ POST /api/retrieval/search
 | GET / DELETE | `/datasets/{id}` | One dataset with its questions and evidence / delete it (refused while an experiment uses it). |
 | POST | `/datasets/{id}/versions` | Copy into a new editable version (needed once a version is locked). |
 | POST | `/datasets/{id}/questions` | Add a question. Each evidence quote must occur exactly once on its page. |
+| POST | `/datasets/{id}/draft-questions` | The answer model (`GROQ_MODEL`) drafts up to `count` (1–5) questions from one page (`document_id`, `page_number`). Each evidence quote is checked against the page text; drafts whose quote fails, or that repeat an existing question, are returned in `rejected` with the reason. The rest are saved with `verified: false` and a note naming the model. One LLM request (none when the identical request was answered before). 409 for a locked dataset. |
 | PUT / DELETE | `/questions/{id}` | Replace / delete a question. Set `verified: true` only after checking it against the PDF. |
 | POST | `/datasets/import` | Import exported JSON. Documents are matched by SHA-256, so upload the PDFs first. All-or-nothing. |
 | GET | `/datasets/{id}/export` | Export as JSON. |

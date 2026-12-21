@@ -9,13 +9,15 @@ import {
   Loading,
   Notice,
   PageHeader,
-  ProgressBar,
   RunStatusBadge,
   Section,
   Tag
 } from '../components/ui'
+import { MetricName } from '../components/MetricName'
+import { RunProgress } from '../components/RunProgress'
 import { useAction } from '../hooks/useAction'
 import { useAsync } from '../hooks/useAsync'
+import { useWorkflow } from '../hooks/useWorkflow'
 import {
   ANSWER_METRICS,
   METRIC_HELP,
@@ -23,6 +25,7 @@ import {
   dateTime,
   describeConfig,
   metricLabel,
+  metricTechnical,
   ms,
   score,
 } from '../lib/format'
@@ -78,6 +81,12 @@ function ResultDetails({ r }: { r: RunResult }) {
         {r.answerable && r.relevant_chunk_ids.length > 0 && (
           <p className="mt-2 text-xs text-muted">{r.relevant_chunk_ids.length} chunks contain labelled evidence.</p>
         )}
+        <p className="mt-3">
+          <Link to={`/try?run=${r.run_id}&question=${r.question_id}`} className="text-sm font-medium text-link hover:underline">
+            See this question step by step
+          </Link>
+          <span className="block text-xs text-muted">With this run’s settings: the search, reranking, prompt and answer.</span>
+        </p>
       </div>
     </div>
   )
@@ -92,6 +101,7 @@ export function RunDetailPage() {
     refreshKey: `${run.data?.completed_questions}-${status}`,
   })
   const [open, setOpen] = useState<number | null>(null)
+  const workflow = useWorkflow()
   const cancel = useAction(() => cancelRun(id))
   const resume = useAction(() => resumeRun(id))
 
@@ -128,9 +138,8 @@ export function RunDetailPage() {
 
       <div className="mb-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
         <RunStatusBadge status={r.status} />
-        <div className="w-64">
-          <ProgressBar value={r.completed_questions} max={r.total_questions} label="Questions completed" />
-          <span className="text-xs text-muted tabular">{r.completed_questions} of {r.total_questions} questions</span>
+        <div className="w-80 max-w-full">
+          <RunProgress run={r} activeRuns={workflow.data?.active_runs} />
         </div>
         <span className="text-muted">Started {dateTime(r.started_at)}</span>
         <span className="text-muted">Finished {dateTime(r.finished_at)}</span>
@@ -150,17 +159,17 @@ export function RunDetailPage() {
             <table className={table.table}>
               <thead>
                 <tr>
-                  <th className={table.th}>Metric</th>
-                  <th className={table.thNum}>Mean</th>
-                  <th className={table.thNum}>n</th>
+                  <th className={table.th}>Measure</th>
+                  <th className={table.thNum}>Average (0 to 1)</th>
+                  <th className={table.thNum}>Questions</th>
                   {s.pre_rerank_metrics && <th className={table.thNum}>Before reranking</th>}
-                  <th className={table.th}>Meaning</th>
+                  <th className={table.th}>What it means</th>
                 </tr>
               </thead>
               <tbody>
                 {metrics.map((m) => (
                   <tr key={m}>
-                    <td className={`${table.td} font-medium whitespace-nowrap`}>{metricLabel(m)}</td>
+                    <td className={`${table.td} font-medium whitespace-nowrap`}>{metricLabel(m)}<span className="block text-xs font-normal text-muted">{metricTechnical(m)}</span></td>
                     <td className={table.tdNum}>{score(s.metrics[m]?.mean)}</td>
                     <td className={table.tdNum}>{s.metrics[m]?.n ?? 0}</td>
                     {s.pre_rerank_metrics && <td className={table.tdNum}>{score(s.pre_rerank_metrics[m]?.mean)}</td>}
@@ -194,10 +203,10 @@ export function RunDetailPage() {
               <thead>
                 <tr>
                   <th className={table.th}>Question</th>
-                  <th className={table.thNum}>Evidence recall</th>
-                  <th className={table.thNum}>Rec. rank</th>
-                  {r.mode === 'full' && <th className={table.thNum}>Faithful</th>}
-                  {r.mode === 'full' && <th className={table.thNum}>Correct</th>}
+                  <th className={table.thNum}><MetricName metric="evidence_recall_at_k" /></th>
+                  <th className={table.thNum}><MetricName metric="reciprocal_rank" /></th>
+                  {r.mode === 'full' && <th className={table.thNum}><MetricName metric="faithfulness" /></th>}
+                  {r.mode === 'full' && <th className={table.thNum}><MetricName metric="answer_correctness" /></th>}
                   {r.mode === 'full' && <th className={table.th}>Abstention</th>}
                 </tr>
               </thead>

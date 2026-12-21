@@ -53,6 +53,8 @@ services:
       # The same folders a local uvicorn uses, so documents and indexes match the database
       # whichever way the backend runs.
       - ./data/documents:/app/data/documents
+      # Shipped question sets, read-only (the sample project imports one).
+      - ./data/datasets:/app/data/datasets:ro
       - ./vector_store:/app/vector_store
       - hf-models:/models
 

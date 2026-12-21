@@ -34,7 +34,7 @@ def _load(db: Session, dataset_id: int) -> Dataset:
     return dataset
 
 
-def _require_unlocked(dataset: Dataset) -> None:
+def require_unlocked(dataset: Dataset) -> None:
     if dataset.locked:
         raise ConflictError(
             f"Dataset {dataset.id} is locked because experiments used it. "
@@ -205,7 +205,7 @@ def lock_dataset(db: Session, dataset_id: int) -> None:
 
 def add_question(db: Session, dataset_id: int, data: QuestionIn) -> Question:
     dataset = _load(db, dataset_id)
-    _require_unlocked(dataset)
+    require_unlocked(dataset)
     question = Question(dataset_id=dataset.id)
     _apply(db, question, data)
     db.add(question)
@@ -224,7 +224,7 @@ def _get_question(db: Session, question_id: int) -> Question:
 
 def update_question(db: Session, question_id: int, data: QuestionIn) -> Question:
     question = _get_question(db, question_id)
-    _require_unlocked(_load(db, question.dataset_id))
+    require_unlocked(_load(db, question.dataset_id))
     _apply(db, question, data)
     _commit_or_conflict(db, f"Question key '{data.question_key}' already exists in this dataset")
     return question
@@ -232,7 +232,7 @@ def update_question(db: Session, question_id: int, data: QuestionIn) -> Question
 
 def delete_question(db: Session, question_id: int) -> None:
     question = _get_question(db, question_id)
-    _require_unlocked(_load(db, question.dataset_id))
+    require_unlocked(_load(db, question.dataset_id))
     db.delete(question)
     db.commit()
 

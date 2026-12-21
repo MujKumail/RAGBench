@@ -32,6 +32,8 @@ class Settings(BaseSettings):
 
     # Uploaded PDFs are stored here as <sha256>.pdf; the user's filename is never used as a path.
     documents_dir: Path = PROJECT_ROOT / "data" / "documents"
+    # Dataset JSON files shipped with the project (read-only; used by the sample project).
+    datasets_dir: Path = PROJECT_ROOT / "data" / "datasets"
     # Chunking applied at upload time. More chunkings can be added per document later.
     default_chunk_size: int = 400
     default_chunk_overlap: int = 80

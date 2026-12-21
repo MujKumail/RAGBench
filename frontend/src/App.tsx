@@ -12,6 +12,7 @@ const DocumentDetailPage = lazy(() => import('./pages/DocumentDetailPage').then(
 const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })))
 const ExperimentDetailPage = lazy(() => import('./pages/ExperimentDetailPage').then((m) => ({ default: m.ExperimentDetailPage })))
 const ExperimentsPage = lazy(() => import('./pages/ExperimentsPage').then((m) => ({ default: m.ExperimentsPage })))
+const TryPage = lazy(() => import('./pages/TryPage').then((m) => ({ default: m.TryPage })))
 const RunDetailPage = lazy(() => import('./pages/RunDetailPage').then((m) => ({ default: m.RunDetailPage })))
 
 function NotFound() {
@@ -39,6 +40,7 @@ export function AppRoutes() {
         <Route path="experiments/:id" element={<ExperimentDetailPage />} />
         <Route path="runs/:id" element={<RunDetailPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
+        <Route path="try" element={<TryPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

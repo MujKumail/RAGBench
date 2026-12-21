@@ -3,7 +3,9 @@
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.core.config import Settings, get_settings
 from app.core.database import get_db
+from app.generation.llm_client import LLMClient, get_llm_client
 from app.ingestion.chunker import MAX_CHUNK_SIZE, MIN_CHUNK_SIZE
 from app.models import Dataset
 from app.schemas.dataset import (
@@ -12,11 +14,14 @@ from app.schemas.dataset import (
     DatasetImport,
     DatasetOut,
     DatasetSummaryOut,
+    DraftRejected,
+    DraftRequest,
+    DraftResponse,
     QuestionIn,
     QuestionOut,
     RelevantChunksOut,
 )
-from app.services import dataset_service, document_service
+from app.services import dataset_service, document_service, draft_service
 
 router = APIRouter(tags=["datasets"])
 
@@ -117,3 +122,27 @@ def relevant_chunks(
         )
         for q in dataset.questions
     ]
+
+
+@router.post("/datasets/{dataset_id}/draft-questions", response_model=DraftResponse)
+def draft_questions(
+    dataset_id: int,
+    body: DraftRequest,
+    db: Session = Depends(get_db),
+    llm: LLMClient = Depends(get_llm_client),
+    settings: Settings = Depends(get_settings),
+) -> DraftResponse:
+    """Let the LLM draft up to 5 questions from one page. Each quote is checked against the
+    page text; the questions are saved unverified for a person to check. One LLM request."""
+    outcome = draft_service.draft_questions(
+        db, llm, settings,
+        dataset_id=dataset_id, document_id=body.document_id,
+        page_number=body.page_number, count=body.count,
+    )
+    return DraftResponse(
+        added=[QuestionOut.model_validate(q) for q in outcome.added],
+        rejected=[DraftRejected(**r) for r in outcome.rejected],
+        model=outcome.model,
+        cached=outcome.cached,
+        page_truncated=outcome.page_truncated,
+    )

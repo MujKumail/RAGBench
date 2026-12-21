@@ -6,6 +6,19 @@ export const apiClient = axios.create({
   timeout: 30_000,
 })
 
+/** Fired after every successful change (upload, create, delete, start a run, ...). */
+export const DATA_CHANGED_EVENT = 'ragbench:data-changed'
+
+// Lets parts of the page that summarise everything (the step tracker) refresh themselves
+// without each page having to tell them.
+apiClient.interceptors.response.use((response) => {
+  const method = (response.config.method ?? 'get').toLowerCase()
+  if (method !== 'get' && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(DATA_CHANGED_EVENT))
+  }
+  return response
+})
+
 /** Shape of every error body the backend returns (see backend/app/core/errors.py). */
 interface ApiErrorBody {
   error?: { code?: string; message?: string }

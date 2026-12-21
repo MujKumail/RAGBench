@@ -8,6 +8,7 @@ import type {
   Dataset,
   DatasetSummary,
   DocumentInfo,
+  DraftResult,
   Experiment,
   ExperimentSummary,
   IndexInfo,
@@ -19,7 +20,11 @@ import type {
   Run,
   RunConfigIn,
   RunResult,
+  SampleResult,
   SweepFactor,
+  Trace,
+  TraceRequest,
+  WorkflowStatus,
 } from './types'
 
 /** Model loading, indexing and PDF parsing can take a while on CPU. */
@@ -84,6 +89,9 @@ export const addQuestion = async (datasetId: number, body: QuestionIn) =>
   (await apiClient.post<Question>(`/datasets/${datasetId}/questions`, body)).data
 export const updateQuestion = async (questionId: number, body: QuestionIn) =>
   (await apiClient.put<Question>(`/questions/${questionId}`, body)).data
+/** The LLM drafts up to 5 questions from one page; they are saved unverified. One LLM request. */
+export const draftQuestions = async (datasetId: number, body: { document_id: number; page_number: number; count: number }) =>
+  (await apiClient.post<DraftResult>(`/datasets/${datasetId}/draft-questions`, body, SLOW)).data
 export const deleteQuestion = (questionId: number) => apiClient.delete(`/questions/${questionId}`)
 
 // ---- experiments -------------------------------------------------------------------
@@ -119,3 +127,16 @@ export const compareRuns = async (runIds: number[]) => {
 
 /** A plain link for downloads (the browser handles the CSV file). */
 export const runResultsCsvUrl = (id: number) => `${apiClient.defaults.baseURL}/runs/${id}/results.csv`
+
+// ---- guidance -----------------------------------------------------------------------
+
+export const getWorkflow = () => get<WorkflowStatus>('/workflow')
+
+/** Downloads the sample paper on the server, so it can take a while. */
+export const loadSample = async () => (await apiClient.post<SampleResult>('/sample', null, SLOW)).data
+
+// ---- step by step --------------------------------------------------------------------
+
+/** One question through every pipeline stage. Up to 2 LLM requests (saved answers are reused). */
+export const traceQuestion = async (body: TraceRequest) =>
+  (await apiClient.post<Trace>('/rag/trace', body, SLOW)).data

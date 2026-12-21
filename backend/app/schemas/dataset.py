@@ -132,3 +132,24 @@ class RelevantChunksOut(BaseModel):
     relevant_chunk_ids: list[str]
     # Per evidence passage, in order; an empty list means no chunk covers that passage.
     relevant_chunk_ids_by_passage: list[list[str]]
+
+
+class DraftRequest(BaseModel):
+    """Ask the LLM to draft questions from one page (saved unverified)."""
+
+    document_id: int
+    page_number: int = Field(ge=1)
+    count: int = Field(3, ge=1, le=5)
+
+
+class DraftRejected(BaseModel):
+    question: str
+    reason: str
+
+
+class DraftResponse(BaseModel):
+    added: list[QuestionOut]
+    rejected: list[DraftRejected]
+    model: str
+    cached: bool  # served from the LLM cache: no request was sent
+    page_truncated: bool

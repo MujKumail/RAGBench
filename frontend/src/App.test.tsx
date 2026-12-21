@@ -22,6 +22,7 @@ import pages from './test/fixtures/pages.json'
 import prompts from './test/fixtures/prompts.json'
 import results from './test/fixtures/results.json'
 import run from './test/fixtures/run.json'
+import workflow from './test/fixtures/workflow.json'
 
 vi.mock('./api/endpoints')
 vi.mock('./api/health')
@@ -47,6 +48,7 @@ beforeEach(() => {
   vi.mocked(api.getRunResults).mockResolvedValue(results as Returns<typeof api.getRunResults>)
   vi.mocked(api.compareRuns).mockResolvedValue(comparison as Returns<typeof api.compareRuns>)
   vi.mocked(api.runResultsCsvUrl).mockReturnValue('http://localhost:8000/api/runs/28/results.csv')
+  vi.mocked(api.getWorkflow).mockResolvedValue(workflow as Returns<typeof api.getWorkflow>)
 })
 
 let consoleErrors: unknown[][] = []
@@ -60,6 +62,7 @@ afterEach(() => {
 })
 
 const routes: [path: string, expectedText: RegExp][] = [
+  ['/', /Your progress/],
   ['/', /Recently finished/],
   ['/documents', /rag_paper\.pdf/],
   ['/documents/1', /rag_paper\.pdf/],
@@ -69,6 +72,10 @@ const routes: [path: string, expectedText: RegExp][] = [
   ['/experiments/3', /reranking-answer-quality/],
   ['/runs/28', /Per question/],
   ['/analytics?experiment=3&runs=27,28&metric=answer_correctness', /All metrics against/],
+  ['/analytics?experiment=3&runs=27,28&metric=reciprocal_rank', /is better than/],
+  ['/documents', /Next: See the result/],
+  ['/try', /Follow one question through the whole pipeline/],
+  ['/try?run=28&question=31', /Settings copied from run/],
   ['/no-such-page', /Page not found/],
 ]
 

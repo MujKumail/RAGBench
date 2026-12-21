@@ -2,19 +2,21 @@ import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { cancelRun, deleteExperiment, getExperiment, listDatasets, resumeRun } from '../api/endpoints'
 import type { Experiment, Run } from '../api/types'
+import { MetricName } from '../components/MetricName'
 import { RunBuilder } from '../components/RunBuilder'
+import { RunProgress } from '../components/RunProgress'
 import {
   Button,
   EmptyState,
   ErrorNotice,
   Loading,
   PageHeader,
-  ProgressBar,
   RunStatusBadge,
   Section
 } from '../components/ui'
 import { useAction } from '../hooks/useAction'
 import { useAsync } from '../hooks/useAsync'
+import { useWorkflow } from '../hooks/useWorkflow'
 import { describeConfig, score } from '../lib/format'
 import { table } from '../lib/table'
 
@@ -29,6 +31,7 @@ export function ExperimentDetailPage() {
     { pollMs: 2000, shouldPoll: (e: Experiment) => e.runs.some(isActive) },
   )
   const datasets = useAsync(listDatasets)
+  const workflow = useWorkflow()
   const [selected, setSelected] = useState<number[]>([])
   const [showBuilder, setShowBuilder] = useState(false)
 
@@ -42,6 +45,7 @@ export function ExperimentDetailPage() {
   const e = experiment.data
   const dataset = datasets.data?.find((d) => d.id === e.dataset_id)
   const hasFull = e.runs.some((r) => r.mode === 'full')
+  const builderOpen = showBuilder || e.runs.length === 0
 
   const toggle = (runId: number) =>
     setSelected((s) => (s.includes(runId) ? s.filter((x) => x !== runId) : [...s, runId]))
@@ -92,7 +96,7 @@ export function ExperimentDetailPage() {
         }
       >
         {e.runs.length === 0 ? (
-          <EmptyState title="No runs yet">Configure the first run below.</EmptyState>
+          <EmptyState title="No runs yet">Choose what you want to find out below.</EmptyState>
         ) : (
           <div className={table.wrap}>
             <table className={table.table}>
@@ -101,10 +105,10 @@ export function ExperimentDetailPage() {
                   <th className={table.th}><span className="sr-only">Select</span></th>
                   <th className={table.th}>Run</th>
                   <th className={table.th}>Status</th>
-                  <th className={table.thNum}>Evidence recall@K</th>
-                  <th className={table.thNum}>MRR</th>
-                  {hasFull && <th className={table.thNum}>Faithfulness</th>}
-                  {hasFull && <th className={table.thNum}>Correctness</th>}
+                  <th className={table.thNum}><MetricName metric="evidence_recall_at_k" /></th>
+                  <th className={table.thNum}><MetricName metric="reciprocal_rank" /></th>
+                  {hasFull && <th className={table.thNum}><MetricName metric="faithfulness" /></th>}
+                  {hasFull && <th className={table.thNum}><MetricName metric="answer_correctness" /></th>}
                   <th className={table.th}><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -134,14 +138,11 @@ export function ExperimentDetailPage() {
                           {r.mode === 'full' ? '' : ', retrieval only'}
                         </p>
                       </td>
-                      <td className={`${table.td} w-44`}>
+                      <td className={`${table.td} w-56`}>
                         <RunStatusBadge status={r.status} />
-                        {isActive(r) && (
-                          <div className="mt-1">
-                            <ProgressBar value={r.completed_questions} max={r.total_questions} label={`Run ${r.id} progress`} />
-                            <span className="text-xs text-muted tabular">{r.completed_questions}/{r.total_questions}</span>
-                          </div>
-                        )}
+                        <div className="mt-1">
+                          <RunProgress run={r} activeRuns={workflow.data?.active_runs} compact />
+                        </div>
                         {r.error && <p className="mt-1 text-xs text-critical-ink">{r.error}</p>}
                       </td>
                       <td className={table.tdNum}>{score(m.evidence_recall_at_k?.mean)}</td>
@@ -168,12 +169,13 @@ export function ExperimentDetailPage() {
 
       <Section
         title="Add runs"
-        actions={!showBuilder && <Button variant="primary" onClick={() => setShowBuilder(true)}>Configure runs</Button>}
+        actions={!builderOpen && <Button variant="primary" onClick={() => setShowBuilder(true)}>Add runs</Button>}
       >
-        {showBuilder ? (
+        {builderOpen ? (
           <RunBuilder
             experimentId={id}
             questionCount={dataset?.question_count ?? 0}
+            llmConfigured={workflow.data?.llm_configured ?? false}
             onStarted={() => {
               setShowBuilder(false)
               experiment.reload()
