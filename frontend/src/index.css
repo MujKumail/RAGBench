@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Components use only these semantic names (bg-surface, text-muted, ...),
+ * so dark mode is one variable swap and colour choices live in one place.
+ *
+ * Colour is reserved for data and state: the UI itself is ink on paper. The link/focus
+ * blue is a different step from chart series 1, so UI never impersonates a data series.
+ * Chart and status colours come from the validated data-viz palette (light and dark steps
+ * are separate selections, not an automatic inversion).
+ */
+:root {
+  color-scheme: light;
+  --paper: #f5f6f4;
+  --surface: #ffffff;
+  --surface-2: #eff1ee;
+  --ink: #1c2430;
+  --muted: #5e6875;
+  --rule: #e2e5e1;
+  --rule-strong: #c6ccc5;
+  --link: #1b64be;
+  --nav: #1c2430;
+  --nav-ink: #eef0f2;
+  --nav-muted: #a3acb7;
+  --nav-active: #2c3644;
+  --primary: #1c2430;
+  --primary-ink: #ffffff;
+
+  --good: #0aac23;
+  --good-ink: #006c10;
+  --warning: #fbb315;
+  --warning-ink: #7a5200;
+  --critical: #dc3c3d;
+  --critical-ink: #b42324;
+  --info-wash: #eaf2fd;
+  --warning-wash: #fff6e0;
+  --critical-wash: #fdeceb;
+  --good-wash: #e9f7ec;
+
+  /* charts */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --chart-ink: #191919;
+  --chart-muted: #666666;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0f1216;
+    --surface: #171b21;
+    --surface-2: #1e232a;
+    --ink: #e8ebee;
+    --muted: #9aa3ae;
+    --rule: #2a3038;
+    --rule-strong: #3b434d;
+    --link: #6aabf1;
+    --nav: #0b0e12;
+    --nav-ink: #e8ebee;
+    --nav-muted: #8a939e;
+    --nav-active: #1e252e;
+    --primary: #e8ebee;
+    --primary-ink: #171b21;
+
+    --good-ink: #53c556;
+    --warning-ink: #fbb315;
+    --critical-ink: #eb6263;
+    --info-wash: #16263a;
+    --warning-wash: #2e2510;
+    --critical-wash: #331a1a;
+    --good-wash: #13291a;
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --grid: #303030;
+    --axis: #474747;
+    --chart-ink: #efefef;
+    --chart-muted: #9c9c9c;
+  }
+}
+
+@theme inline {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system,
+    sans-serif;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-link: var(--link);
+  --color-nav: var(--nav);
+  --color-nav-ink: var(--nav-ink);
+  --color-nav-muted: var(--nav-muted);
+  --color-nav-active: var(--nav-active);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+  --color-info-wash: var(--info-wash);
+  --color-warning-wash: var(--warning-wash);
+  --color-critical-wash: var(--critical-wash);
+  --color-good-wash: var(--good-wash);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere; mouse clicks do not show the ring. */
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

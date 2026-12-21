@@ -1,0 +1,285 @@
+{
+  "format_version": 1,
+  "name": "rag-paper",
+  "version": 1,
+  "description": "Questions about Lewis et al. 2020, 'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks' (arXiv:2005.11401v4). Drafted by the assistant; every question must be checked against the PDF and marked verified by a human before its scores are reported.",
+  "exported_at": "2026-12-21T12:46:55.938883Z",
+  "questions": [
+    {
+      "question_key": "q01",
+      "question": "What retriever does RAG use?",
+      "reference_answer": "Dense Passage Retriever (DPR), a bi-encoder with BERT-base document and query encoders.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "Three passages name DPR as the retriever (pages 2, 3, 5); page 18 describes its BERT-base encoders.",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 2,
+          "quote": "The retriever (Dense Passage Retriever [26], henceforth DPR) provides latent documents conditioned on the input"
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 3,
+          "quote": "The retrieval component pη(z|x) is based on DPR [26]. DPR follows a bi-encoder architecture"
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 5,
+          "quote": "It is worth noting that RAG’s retriever is initialized using DPR’s retriever"
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 18,
+          "quote": "Our RAG models contain the trainable parameters for the BERT-base query and document encoder of DPR"
+        }
+      ]
+    },
+    {
+      "question_key": "q02",
+      "question": "Which model is used as the generator in RAG, and how many parameters does it have?",
+      "reference_answer": "BART-large, a pre-trained seq2seq transformer. Section 2.3 says 400M parameters; Appendix G says 406M.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "The paper gives two figures: 400M (page 3) and 406M (page 18). Either should count as correct.",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 3,
+          "quote": "We use BART-large [32], a pre-trained seq2seq transformer [58] with 400M parameters."
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 18,
+          "quote": "406M trainable parameters from BART-large"
+        }
+      ]
+    },
+    {
+      "question_key": "q03",
+      "question": "What is the difference between RAG-Sequence and RAG-Token?",
+      "reference_answer": "RAG-Sequence uses the same retrieved document to predict every target token, while RAG-Token can use a different document for each target token.",
+      "answerable": true,
+      "category": "comparison",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 3,
+          "quote": "In one approach, RAG-Sequence, the model uses the same document to predict each target token. The second approach, RAG-Token, can predict each target token based on a different document."
+        }
+      ]
+    },
+    {
+      "question_key": "q04",
+      "question": "Which open-domain question answering datasets was RAG evaluated on?",
+      "reference_answer": "Natural Questions, TriviaQA, WebQuestions and CuratedTrec.",
+      "answerable": true,
+      "category": "list",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 4,
+          "quote": "We consider four popular open-domain QA datasets: Natural Questions (NQ) [29], TriviaQA (TQA) [24]. WebQuestions (WQ) [3] and CuratedTrec (CT) [2]."
+        }
+      ]
+    },
+    {
+      "question_key": "q05",
+      "question": "Which Wikipedia dump does RAG use as its knowledge source, and how is it split into documents?",
+      "reference_answer": "The December 2018 Wikipedia dump, with each article split into disjoint 100-word chunks, giving 21M documents.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 4,
+          "quote": "we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents."
+        }
+      ]
+    },
+    {
+      "question_key": "q06",
+      "question": "What library and approximation are used to build the MIPS index?",
+      "reference_answer": "FAISS, with a Hierarchical Navigable Small World (HNSW) approximation.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 4,
+          "quote": "build a single MIPS index using FAISS [23] with a Hierarchical Navigable Small World approximation for fast retrieval [37]."
+        }
+      ]
+    },
+    {
+      "question_key": "q07",
+      "question": "Which components are fine-tuned during RAG training, and which are kept fixed?",
+      "reference_answer": "Only the query encoder and the BART generator are fine-tuned; the document encoder and the index are kept fixed.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 4,
+          "quote": "keep the document encoder (and index) fixed, only fine-tuning the query encoder BERTq and the BART generator."
+        }
+      ]
+    },
+    {
+      "question_key": "q08",
+      "question": "What Exact Match score does RAG-Sequence achieve on Natural Questions?",
+      "reference_answer": "44.5 Exact Match on the Natural Questions test set.",
+      "answerable": true,
+      "category": "table",
+      "verified": false,
+      "notes": "The page 6 evidence is a flattened table row; checks whether table text is retrievable.",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 6,
+          "quote": "RAG-Seq. 44.5 56.8/68.0 45.2 52.2"
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 19,
+          "quote": "substantially below the 44.5 that RAG-Sequence achieves"
+        }
+      ]
+    },
+    {
+      "question_key": "q09",
+      "question": "In the human evaluation of Jeopardy question generation, how often was RAG judged more factual than BART?",
+      "reference_answer": "RAG was judged more factual in 42.7% of cases, versus 7.1% for BART.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 6,
+          "quote": "Evaluators indicated that BART was more factual than RAG in only 7.1% of cases, while RAG was more factual in 42.7% of cases"
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 8,
+          "quote": "BART better 7.1% 16.8% RAG better 42.7% 37.4%"
+        }
+      ]
+    },
+    {
+      "question_key": "q10",
+      "question": "How accurate is RAG on questions about world leaders when its index is swapped between 2016 and 2018 Wikipedia dumps?",
+      "reference_answer": "70% with the 2016 index for 2016 leaders and 68% with the 2018 index for 2018 leaders; with mismatched indices accuracy drops to 12% and 4%.",
+      "answerable": true,
+      "category": "multi_passage",
+      "verified": false,
+      "notes": "Evidence spans a page break (pages 7 and 8).",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 7,
+          "quote": "we build an index using the DrQA [5] Wikipedia dump from December 2016 and compare outputs from RAG using this index to the newer index from our main results (December 2018)."
+        },
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 8,
+          "quote": "RAG answers 70% correctly using the 2016 index for 2016 world leaders and 68% using the 2018 index for 2018 world leaders. Accuracy with mismatched indices is low (12% with the 2018 index and 2016 leaders, 4% with the 2016 index and 2018 leaders)."
+        }
+      ]
+    },
+    {
+      "question_key": "q11",
+      "question": "What hardware was used to train the RAG models?",
+      "reference_answer": "8 NVIDIA V100 GPUs with 32GB each, with mixed precision; training and inference can also run on one GPU.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 17,
+          "quote": "distributing training across 8, 32GB NVIDIA V100 GPUs, though training and inference can be run on one GPU."
+        }
+      ]
+    },
+    {
+      "question_key": "q12",
+      "question": "Does RAG need a re-ranker to reach state-of-the-art open-domain QA performance?",
+      "reference_answer": "No. RAG shows that neither a re-ranker nor an extractive reader is necessary for state-of-the-art performance.",
+      "answerable": true,
+      "category": "single_fact",
+      "verified": false,
+      "notes": "",
+      "evidence": [
+        {
+          "document_sha256": "23e3249e9a1e75418d82efecab0ea8c4d033b89c93742f63208d47ce01f21233",
+          "filename": "rag_paper.pdf",
+          "page_number": 5,
+          "quote": "RAG demonstrates that neither a re-ranker nor extractive reader is necessary for state-of-the-art performance."
+        }
+      ]
+    },
+    {
+      "question_key": "u01",
+      "question": "How much did it cost in US dollars to train the RAG models?",
+      "reference_answer": "",
+      "answerable": false,
+      "category": "unanswerable",
+      "verified": false,
+      "notes": "The paper gives hardware (page 17) but no cost.",
+      "evidence": []
+    },
+    {
+      "question_key": "u02",
+      "question": "What score does RAG achieve on the SQuAD 2.0 benchmark?",
+      "reference_answer": "",
+      "answerable": false,
+      "category": "unanswerable",
+      "verified": false,
+      "notes": "Distractor: the paper mentions a SQuAD-tuned Q-BLEU metric (page 5) but never evaluates on SQuAD 2.0.",
+      "evidence": []
+    },
+    {
+      "question_key": "u03",
+      "question": "Which country won the 1986 FIFA World Cup?",
+      "reference_answer": "",
+      "answerable": false,
+      "category": "unanswerable",
+      "verified": false,
+      "notes": "Distractor: page 5 mentions the 1986 World Cup host (Mexico) as a Jeopardy example, but not the winner.",
+      "evidence": []
+    }
+  ]
+}

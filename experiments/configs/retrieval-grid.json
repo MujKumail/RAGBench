@@ -1,0 +1,20 @@
+{
+  "about": "Experiment 2 as run on 2026-12-18. POST 'experiment' to /api/experiments, then POST 'sweep' to /api/experiments/{id}/sweep. dataset_id and document_ids are the ids in your own database (here: rag-paper v2 = 3, rag_paper.pdf = 1).",
+  "experiment": {
+    "name": "retrieval-grid",
+    "description": "Embedding model x chunking x reranking, top-5, on rag-paper v2 (verified by the assistant).",
+    "dataset_id": 3
+  },
+  "sweep": {
+    "base": { "mode": "retrieval", "document_ids": [1], "top_k": 5 },
+    "factors": [
+      { "name": "embedding_model", "levels": [{ "embedding_model": "all-MiniLM-L6-v2" }, { "embedding_model": "bge-small-en-v1.5" }] },
+      { "name": "chunking", "levels": [
+        { "chunk_size": 200, "chunk_overlap": 40 },
+        { "chunk_size": 400, "chunk_overlap": 80 },
+        { "chunk_size": 600, "chunk_overlap": 120 }
+      ] },
+      { "name": "rerank", "levels": [{ "rerank": false }, { "rerank": true }] }
+    ]
+  }
+}

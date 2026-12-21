@@ -1,0 +1,73 @@
+# RAGBench: PostgreSQL + API + dashboard.
+#   Whole stack:                 docker compose up -d --build   -> http://localhost:8080
+#   Database only (local dev):   docker compose up -d postgres
+# Values come from the .env file in this folder (docker compose loads it automatically).
+# Run either the Docker backend or a local uvicorn against this database, not both: each
+# owns the experiment run queue and marks the other's unfinished runs as interrupted.
+services:
+  postgres:
+    image: postgres:17
+    container_name: ragbench-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_TEST_DB: ${POSTGRES_TEST_DB}
+    ports:
+      # Bound to localhost only (IPv4 and IPv6), so the database is not reachable from the network.
+      # Without the IPv6 entry, Windows clients that try ::1 first wait ~2 s on every new connection.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "[::1]:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: ragbench-backend
+    container_name: ragbench-backend
+    restart: unless-stopped
+    # Server-side settings, including GROQ_API_KEY. Only this container receives them.
+    env_file: .env
+    environment:
+      # Inside the Compose network the database is the "postgres" service on its own port.
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      APP_ENV: docker
+      # nginx serves the dashboard on the same origin; 5173 lets a local Vite dev server use this API.
+      CORS_ORIGINS: http://localhost:${FRONTEND_PORT:-8080},http://localhost:5173
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      # For the interactive API docs at http://localhost:8000/docs (localhost only).
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+      - "[::1]:${BACKEND_PORT:-8000}:8000"
+    volumes:
+      # The same folders a local uvicorn uses, so documents and indexes match the database
+      # whichever way the backend runs.
+      - ./data/documents:/app/data/documents
+      - ./vector_store:/app/vector_store
+      - hf-models:/models
+
+  frontend:
+    build: ./frontend
+    image: ragbench-frontend
+    container_name: ragbench-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+      - "[::1]:${FRONTEND_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
+  hf-models:

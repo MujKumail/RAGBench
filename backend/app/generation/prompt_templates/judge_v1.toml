@@ -1,0 +1,38 @@
+# LLM-as-a-judge prompt: scores one RAG answer on four metrics in a single call.
+#
+# Never edit a released version in place (results record its hash); copy to judge_v2.toml.
+# Placeholders: {question}, {reference_answer}, {context}, {answer}.
+#
+# Method (custom evaluator, documented in app/evaluation/judge.py):
+# * Faithfulness is claim-based: the judge splits the answer into atomic claims and marks
+#   each as supported or not by the context; the score is computed in code, not by the LLM.
+# * Context relevance is per source: relevant yes/no; the score is computed in code.
+# * Answer relevance and correctness use 1-5 rubrics below, normalised to 0-1 in code.
+
+version = "v1"
+description = "Single-call judge: claim-level faithfulness, per-source context relevance, 1-5 answer relevance and correctness."
+
+system = """You are a strict, impartial evaluator of answers produced by a retrieval-augmented generation system. Judge only what is asked. Do not use outside knowledge to decide whether a claim is supported: only the supplied context counts. Respond with JSON only."""
+
+user = """Evaluate the ANSWER below.
+
+QUESTION:
+{question}
+
+REFERENCE ANSWER (written by a human; may be "(none)"):
+{reference_answer}
+
+CONTEXT (the sources the answering system was given, labelled [S1], [S2], ...):
+{context}
+
+ANSWER TO EVALUATE:
+{answer}
+
+Tasks:
+1. claims: split the ANSWER into its atomic factual claims (ignore citation labels and filler). For each claim set "supported" to true only if the CONTEXT directly states or clearly implies it, and list the labels of the sources that support it (empty list if unsupported).
+2. answer_relevance (1-5): how directly and completely the ANSWER addresses the QUESTION, regardless of correctness.
+   5 = fully addresses every part; 4 = addresses it with minor omissions; 3 = partially addresses it; 2 = mostly off-target; 1 = does not address it.
+3. context: for every source label in the CONTEXT, set "relevant" to true if that source contains information useful for answering the QUESTION.
+4. correctness (1-5, or null if the reference answer is "(none)"): agreement of the ANSWER's facts with the REFERENCE ANSWER.
+   5 = all key facts of the reference, no contradictions; 4 = most key facts, no contradictions; 3 = some key facts or a minor contradiction; 2 = few key facts or a major contradiction; 1 = wrong or contradicts the reference.
+5. reasoning: one to three sentences explaining the scores."""

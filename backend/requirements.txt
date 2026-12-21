@@ -1,0 +1,21 @@
+# Runtime dependencies. ML packages (faiss-cpu, sentence-transformers, torch, groq)
+# are added in the phases that use them. Verified on Python 3.13 / Windows.
+# Windows needs the Microsoft Visual C++ Redistributable (x64) for pymupdf, torch and faiss.
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
+python-multipart==0.0.37
+# 1.28.x, not 2.x: 2.x also installs a layout/LLM stack (onnxruntime etc.) we do not use.
+pymupdf==1.28.2
+# Phase 3: embeddings, vector search, reranking. On Linux/Docker install torch from the CPU
+# index (https://download.pytorch.org/whl/cpu) to avoid multi-GB CUDA wheels.
+numpy==2.5.5
+torch==2.16.0
+sentence-transformers==6.3.0
+faiss-cpu==1.16.1
+# Phase 4: LLM generation
+groq==1.7.0
