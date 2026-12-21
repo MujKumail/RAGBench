@@ -158,7 +158,7 @@ docs/             overview, architecture, API, research report, demo, screenshot
 * Groq's free tier allows about 100 requests per day per model; a full run needs up to two
   requests per question (generation and judge). The cache makes repeats free.
 * Hosted LLMs are not exactly deterministic; full runs repeat exactly only from the cache.
-* The bundled dataset (`rag-paper` v2 in the author's database) was verified by an AI assistant,
+* The bundled dataset (`data/datasets/rag_paper_v2.json`, `rag-paper` v2) was verified by an AI assistant,
   not a person; treat results built on it as provisional until a human has reviewed the labels.
 
 ## License
